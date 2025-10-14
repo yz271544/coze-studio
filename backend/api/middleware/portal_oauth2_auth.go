@@ -50,6 +50,7 @@ func init() {
 	clientSecret = os.Getenv("PORTAL_CLIENT_SECRET")
 }
 
+// 门户认证返回的Token结构
 type PortalAccessAuth struct {
 	Code             int    `json:"code"`
 	Msg              string `json:"msg"`
@@ -61,6 +62,15 @@ type PortalAccessAuth struct {
 	RefreshExpiresIn int64  `json:"refresh_expires_in"`
 	ClientId         string `json:"client_id"`
 	Scope            any    `json:"scope"`
+}
+
+// 门户用户信息结构
+type PortalUserInfo struct {
+	UserID        string  `json:"userId"`
+	AppMenuIdList []int64 `json:"appMenuIdList,omitempty"`
+	// 可以根据门户返回的实际字段扩展
+	UserName string `json:"userName,omitempty"`
+	Email    string `json:"email,omitempty"`
 }
 
 // PortalOAuth2AuthMW 门户统一认证中间件
@@ -148,14 +158,6 @@ func parseBearerToken(authHeader string) string {
 		return ""
 	}
 	return strings.TrimSpace(authHeader[7:])
-}
-
-// 门户用户信息结构
-type PortalUserInfo struct {
-	UserID string `json:"userId"`
-	// 可以根据门户返回的实际字段扩展
-	UserName string `json:"userName,omitempty"`
-	Email    string `json:"email,omitempty"`
 }
 
 // 根据code获取Token
