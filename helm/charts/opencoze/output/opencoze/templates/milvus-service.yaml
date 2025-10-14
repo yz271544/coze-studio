@@ -1,0 +1,25 @@
+---
+# Source: opencoze/templates/milvus-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: coze-studio-opencoze-milvus
+  labels:
+    
+    app.kubernetes.io/name: opencoze
+    helm.sh/chart: opencoze-0.0.1
+    app.kubernetes.io/instance: coze-studio
+    app.kubernetes.io/version: "0.0.3"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  ports:
+    - name: milvus
+      port: 19530
+      targetPort: 19530
+    - name: metrics
+      port: 9091
+      targetPort: 9091
+  selector:
+    app.kubernetes.io/component: milvus
+    app.kubernetes.io/name: opencoze
+    app.kubernetes.io/instance: coze-studio

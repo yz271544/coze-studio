@@ -103,6 +103,7 @@ func startHttpServer() {
 	s.Use(corsHandler)
 	s.Use(middleware.AccessLogMW())
 	s.Use(middleware.OpenapiAuthMW())
+	s.Use(middleware.PortalOAuth2AuthMW())
 	s.Use(middleware.SessionAuthMW())
 	s.Use(middleware.I18nMW()) // must after SessionAuthMW
 

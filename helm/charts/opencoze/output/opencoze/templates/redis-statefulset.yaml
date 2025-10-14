@@ -1,0 +1,53 @@
+---
+# Source: opencoze/templates/redis-statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: coze-studio-opencoze-redis
+  labels:
+    
+    app.kubernetes.io/name: opencoze
+    helm.sh/chart: opencoze-0.0.1
+    app.kubernetes.io/instance: coze-studio
+    app.kubernetes.io/version: "0.0.3"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  serviceName: coze-studio-redis
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: redis
+      app.kubernetes.io/instance: coze-studio
+      app.kubernetes.io/name: opencoze
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: redis
+        app.kubernetes.io/instance: coze-studio
+        app.kubernetes.io/name: opencoze
+    spec:
+      containers:
+        - name: redis
+          image: "bitnami/redis:7.2"
+          env:
+            - name: REDIS_AOF_ENABLED
+              value: "no"
+            - name: REDIS_PORT_NUMBER
+              value: "6379"
+            - name: REDIS_IO_THREADS
+              value: "4"
+            - name: ALLOW_EMPTY_PASSWORD
+              value: "yes"
+          ports:
+            - containerPort: 6379
+          volumeMounts:
+          - name: redis-data
+            mountPath: /bitnami/redis/data
+  volumeClaimTemplates:
+    - metadata:
+        name: redis-data
+      spec:
+        accessModes: [ "ReadWriteOnce" ]
+        resources:
+          requests:
+            storage: "50Gi"

@@ -1,0 +1,28 @@
+---
+# Source: opencoze/templates/rocketmq-broker-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: coze-studio-opencoze-rocketmq-broker
+  labels:
+    
+    app.kubernetes.io/name: opencoze
+    helm.sh/chart: opencoze-0.0.1
+    app.kubernetes.io/instance: coze-studio
+    app.kubernetes.io/version: "0.0.3"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  ports:
+    - port: 10909
+      targetPort: 10909
+      name: broker-a
+    - port: 10911
+      targetPort: 10911
+      name: broker-b
+    - port: 10912
+      targetPort: 10912
+      name: broker-c
+  selector:
+    app.kubernetes.io/component: rocketmq-broker
+    app.kubernetes.io/name: opencoze
+    app.kubernetes.io/instance: coze-studio

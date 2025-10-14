@@ -1,0 +1,23 @@
+---
+# Source: opencoze/templates/rocketmq-broker-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coze-studio-opencoze-broker-config
+  labels:
+    
+    app.kubernetes.io/name: opencoze
+    helm.sh/chart: opencoze-0.0.1
+    app.kubernetes.io/instance: coze-studio
+    app.kubernetes.io/version: "0.0.3"
+    app.kubernetes.io/managed-by: Helm
+data:
+  broker.conf: |-
+    brokerClusterName = DefaultCluster
+    brokerName = broker-a
+    brokerId = 0
+    deleteWhen = 04
+    fileReservedTime = 48
+    brokerRole = ASYNC_MASTER
+    flushDiskType = ASYNC_FLUSH
+    brokerIP1 = __POD_IP__

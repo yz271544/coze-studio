@@ -28,9 +28,10 @@ const RequestAuthTypeStr = "RequestAuthTypeStr"
 type RequestAuthType = int32
 
 const (
-	RequestAuthTypeWebAPI     RequestAuthType = 0
-	RequestAuthTypeOpenAPI    RequestAuthType = 1
-	RequestAuthTypeStaticFile RequestAuthType = 2
+	RequestAuthTypeWebAPI       RequestAuthType = 0
+	RequestAuthTypeOpenAPI      RequestAuthType = 1
+	RequestAuthTypeStaticFile   RequestAuthType = 2
+	RequestAuthTypePortalOAuth2 RequestAuthType = 3
 )
 
 func RequestInspectorMW() app.HandlerFunc {

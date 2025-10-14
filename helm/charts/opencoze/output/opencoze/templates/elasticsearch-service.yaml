@@ -1,0 +1,24 @@
+---
+# Source: opencoze/templates/elasticsearch-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: coze-studio-opencoze-elasticsearch
+  labels:
+    
+    app.kubernetes.io/name: opencoze
+    helm.sh/chart: opencoze-0.0.1
+    app.kubernetes.io/instance: coze-studio
+    app.kubernetes.io/version: "0.0.3"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 9200
+      targetPort: 9200
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/component: elasticsearch
+    app.kubernetes.io/instance: coze-studio
+    app.kubernetes.io/name: opencoze

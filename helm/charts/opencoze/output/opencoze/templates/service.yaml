@@ -1,0 +1,28 @@
+---
+# Source: opencoze/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: coze-studio-opencoze-server
+  labels:
+    
+    app.kubernetes.io/name: opencoze
+    helm.sh/chart: opencoze-0.0.1
+    app.kubernetes.io/instance: coze-studio
+    app.kubernetes.io/version: "0.0.3"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: LoadBalancer
+  ports:
+    - name: http
+      port: 8888
+      targetPort: http
+      protocol: TCP
+    - name: minio-proxy
+      port: 8889
+      targetPort: minio-proxy
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: opencoze
+    app.kubernetes.io/instance: coze-studio
+    app.kubernetes.io/component: server

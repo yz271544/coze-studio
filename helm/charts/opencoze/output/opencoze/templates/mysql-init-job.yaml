@@ -1,0 +1,45 @@
+---
+# Source: opencoze/templates/mysql-init-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: coze-studio-opencoze-mysql-init
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "-10"
+    "helm.sh/hook-after-create": "true"
+spec:
+  template:
+    spec:
+      initContainers:
+      - name: wait-for-mysql
+        image: busybox:latest
+        command: ['sh', '-c', 'until nc -z coze-studio-opencoze-mysql 3306; do echo waiting for mysql; sleep 2; done']
+      - name: sql-init
+        image: "mysql:8.4.5"
+        command:
+        - "/bin/sh"
+        - "-c"
+        - |
+          mysql -h coze-studio-opencoze-mysql -u root -p"root" -e "CREATE USER IF NOT EXISTS 'coze'@'%' IDENTIFIED BY 'coze123';GRANT ALL PRIVILEGES ON opencoze.* TO 'coze'@'%';FLUSH PRIVILEGES;"
+          mysql -h coze-studio-opencoze-mysql -u coze -p"coze123" opencoze < /sql/schema.sql
+        volumeMounts:
+        - name: schema-sql
+          mountPath: /sql/schema.sql
+          subPath: schema.sql
+        env:
+        - name: MYSQL_PASSWORD
+          value: "coze123"
+      containers:
+      - name: job-completer
+        image: busybox:latest
+        command: ["echo", "MySQL initialization complete"]
+      volumes:
+      - name: schema-sql
+        configMap:
+          name: coze-studio-opencoze-mysql-init
+          items:
+            - key: schema.sql
+              path: schema.sql
+      restartPolicy: Never
+  backoffLimit: 5

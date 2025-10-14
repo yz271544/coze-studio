@@ -1,0 +1,22 @@
+---
+# Source: opencoze/templates/rocketmq-namesrv-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: coze-studio-opencoze-rocketmq-namesrv
+  labels:
+    
+    app.kubernetes.io/name: opencoze
+    helm.sh/chart: opencoze-0.0.1
+    app.kubernetes.io/instance: coze-studio
+    app.kubernetes.io/version: "0.0.3"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  clusterIP: None
+  ports:
+    - port: 9876
+      name: namesrv
+  selector:
+    app.kubernetes.io/component: rocketmq-namesrv
+    app.kubernetes.io/instance: coze-studio
+    app.kubernetes.io/name: opencoze

@@ -1,0 +1,170 @@
+---
+# Source: opencoze/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coze-studio-opencoze-server
+  labels:
+    
+    app.kubernetes.io/name: opencoze
+    helm.sh/chart: opencoze-0.0.1
+    app.kubernetes.io/instance: coze-studio
+    app.kubernetes.io/version: "0.0.3"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: coze-studio
+      app.kubernetes.io/name: opencoze
+      app.kubernetes.io/component: server
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: coze-studio
+        app.kubernetes.io/name: opencoze
+        app.kubernetes.io/component: server
+    spec:
+      initContainers:
+        - name: wait-for-mysql
+          image: busybox:latest
+          command: ['sh', '-c', 'until nc -z coze-studio-opencoze-mysql 3306; do echo waiting for mysql; sleep 2; done']
+        - name: wait-for-redis
+          image: busybox:latest
+          command: ['sh', '-c', 'until nc -z coze-studio-opencoze-redis 6379; do echo waiting for redis; sleep 2; done']
+        - name: wait-for-rocketmq
+          image: busybox:latest
+          command: ['sh', '-c', 'until nc -z coze-studio-opencoze-rocketmq-namesrv 9876; do echo waiting for rocketmq; sleep 2; done']
+        - name: wait-for-elasticsearch
+          image: busybox:latest
+          command: ['sh', '-c', 'until nc -z coze-studio-opencoze-elasticsearch 9200; do echo waiting for elasticsearch; sleep 2; done']
+        - name: wait-for-minio
+          image: busybox:latest
+          command: ['sh', '-c', 'until nc -z coze-studio-opencoze-minio 9000; do echo waiting for minio; sleep 2; done']
+        - name: wait-for-milvus
+          image: busybox:latest
+          command: ['sh', '-c', 'until nc -z coze-studio-opencoze-milvus 19530; do echo waiting for milvus; sleep 2; done']
+      containers:
+        - name: opencoze
+          image: "opencoze/opencoze:0.3.9"
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8888
+            - name: minio-proxy
+              containerPort: 8889
+          env:
+            - name: MYSQL_HOST
+              value: "coze-studio-opencoze-mysql"
+            - name: MYSQL_PORT
+              value: "3306"
+            - name: MYSQL_USER
+              value: "coze"
+            - name: MYSQL_PASSWORD
+              value: "coze123"
+            - name: MYSQL_DATABASE
+              value: "opencoze"
+            - name: REDIS_ADDR
+              value: "coze-studio-opencoze-redis:6379"
+            - name: MINIO_AK
+              value: "minioadmin"
+            - name: MINIO_SK
+              value: "minioadmin123"
+            - name: STORAGE_BUCKET
+              value: "opencoze"
+            - name: ES_ADDR
+              value: "http://coze-studio-opencoze-elasticsearch:9200"
+            - name: ES_USERNAME
+              value: ""
+            - name: ES_PASSWORD
+              value: ""
+            - name: MQ_NAME_SERVER
+              value: "http://coze-studio-opencoze-rocketmq-namesrv:9876"
+            - name: MILVUS_ADDR
+              value: "coze-studio-opencoze-milvus:19530"
+            - name: MINIO_ENDPOINT
+              value: "coze-studio-opencoze-minio:9000"
+            - name: MINIO_API_HOST
+              value: "http://coze-studio-opencoze-minio:9000"
+            - name: MYSQL_DSN
+              value: "coze:coze123@tcp(coze-studio-opencoze-mysql:3306)/opencoze?charset=utf8mb4&parseTime=True&loc=Local"
+            - name: ARK_EMBEDDING_BASE_URL
+              value: "https://ark.cn-beijing.volces.com/api/v3"
+            - name: ARK_EMBEDDING_DIMS
+              value: "1024"
+            - name: ARK_EMBEDDING_MODEL
+              value: ""
+            - name: BUILTIN_CM_ARK_API_KEY
+              value: ""
+            - name: BUILTIN_CM_ARK_BASE_URL
+              value: ""
+            - name: BUILTIN_CM_ARK_MODEL
+              value: ""
+            - name: BUILTIN_CM_OPENAI_API_KEY
+              value: "your_api_key"
+            - name: BUILTIN_CM_OPENAI_BASE_URL
+              value: "https://api.openai.com/v1/chat/completions"
+            - name: BUILTIN_CM_OPENAI_BY_AZURE
+              value: "false"
+            - name: BUILTIN_CM_OPENAI_MODEL
+              value: "gpt-4o-2024-05-13"
+            - name: BUILTIN_CM_TYPE
+              value: "ark"
+            - name: COZE_MQ_TYPE
+              value: "rmq"
+            - name: EMBEDDING_TYPE
+              value: "ark"
+            - name: ES_VERSION
+              value: "v8"
+            - name: FILE_UPLOAD_COMPONENT_TYPE
+              value: "storage"
+            - name: LISTEN_ADDR
+              value: ":8888"
+            - name: LOG_LEVEL
+              value: "debug"
+            - name: MAX_REQUEST_BODY_SIZE
+              value: "1073741824"
+            - name: MINIO_PROXY_ENDPOINT
+              value: ":8889"
+            - name: OCR_TYPE
+              value: "ve"
+            - name: OPENAI_EMBEDDING_API_KEY
+              value: "your_api_key"
+            - name: OPENAI_EMBEDDING_BASE_URL
+              value: "https://api.openai.com/v1/embeddings"
+            - name: OPENAI_EMBEDDING_BY_AZURE
+              value: "false"
+            - name: OPENAI_EMBEDDING_DIMS
+              value: "1024"
+            - name: OPENAI_EMBEDDING_MODEL
+              value: "text-embedding-3-large"
+            - name: SERVER_HOST
+              value: "localhost${LISTEN_ADDR}"
+            - name: STORAGE_TYPE
+              value: "minio"
+            - name: VECTOR_STORE_TYPE
+              value: "milvus"
+            - name: VE_IMAGEX_AK
+              value: ""
+            - name: VE_IMAGEX_DOMAIN
+              value: ""
+            - name: VE_IMAGEX_SERVER_ID
+              value: ""
+            - name: VE_IMAGEX_SK
+              value: ""
+            - name: VE_IMAGEX_TEMPLATE
+              value: ""
+            - name: VE_IMAGEX_UPLOAD_HOST
+              value: "https://imagex.volcengineapi.com"
+            - name: VE_OCR_AK
+              value: ""
+            - name: VE_OCR_SK
+              value: ""
+
+          volumeMounts:
+            - name: model-config
+              mountPath: /app/resources/conf/model
+      volumes:
+        - name: model-config
+          configMap:
+            name: coze-studio-opencoze-model-config

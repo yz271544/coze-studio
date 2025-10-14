@@ -1,0 +1,26 @@
+---
+# Source: opencoze/templates/minio-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: coze-studio-opencoze-minio
+  labels:
+    
+    app.kubernetes.io/name: opencoze
+    helm.sh/chart: opencoze-0.0.1
+    app.kubernetes.io/instance: coze-studio
+    app.kubernetes.io/version: "0.0.3"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: LoadBalancer
+  ports:
+    - name: api
+      port: 9000
+      targetPort: 9000
+    - name: console
+      port: 9001
+      targetPort: 9001
+  selector:
+    app.kubernetes.io/component: minio
+    app.kubernetes.io/name: opencoze
+    app.kubernetes.io/instance: coze-studio
