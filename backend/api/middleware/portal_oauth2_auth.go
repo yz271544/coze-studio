@@ -25,6 +25,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/coze-dev/coze-studio/backend/application/user"
@@ -73,6 +74,20 @@ type PortalUserInfo struct {
 	Email    string `json:"email,omitempty"`
 }
 
+// 缓存的令牌信息
+type CachedTokenInfo struct {
+	AccessToken  string
+	RefreshToken string
+	ExpiresAt    time.Time
+	CachedAt     time.Time
+}
+
+// 缓存的用户信息
+type CachedPortalUserInfo struct {
+	UserInfo *PortalUserInfo
+	CachedAt time.Time
+}
+
 // PortalOAuth2AuthMW 门户统一认证中间件
 func PortalOAuth2AuthMW() app.HandlerFunc {
 	return func(c context.Context, ctx *app.RequestContext) {
@@ -99,33 +114,52 @@ func PortalOAuth2AuthMW() app.HandlerFunc {
 			return
 		}
 
-		// 根据code获取Token
-		accessToken, err := getTokenByCode(c, code)
-		if err != nil {
-			logs.CtxErrorf(c, "getTokenByCode failed, err=%v", err)
-			httputil.InternalError(c, ctx,
-				errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", "failed to get access token")))
-			return
-		}
+		// 尝试从缓存中获取用户信息
+		cacheKey := "portal_userinfo:" + code
+		var userInfo *PortalUserInfo
+		var err error
 
-		if len(accessToken) == 0 {
-			httputil.InternalError(c, ctx,
-				errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", "invalid bearer token format")))
-			return
-		}
+		// 检查是否有缓存的用户信息
+		cachedUserInfo, userExists := ctxcache.Get[*CachedPortalUserInfo](c, cacheKey)
+		if userExists && time.Since(cachedUserInfo.CachedAt) < 5*time.Minute {
+			// 使用缓存的用户信息
+			userInfo = cachedUserInfo.UserInfo
+			logs.CtxInfof(c, "PortalOAuth2AuthMW: user authenticated from cache, userId=%s", userInfo.UserID)
+		} else {
+			// 获取访问令牌
+			portalAccessAuth, err := getTokenByCode(c, code)
+			if err != nil || portalAccessAuth == nil {
+				logs.CtxErrorf(c, "getTokenByCode failed, err=%v", err)
+				httputil.InternalError(c, ctx,
+					errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", "failed to get access token")))
+				return
+			}
 
-		// 调用门户认证中心验证token并获取用户信息
-		userInfo, err := validatePortalToken(c, accessToken)
-		if err != nil {
-			logs.CtxErrorf(c, "validatePortalToken failed, err=%v", err)
-			httputil.InternalError(c, ctx,
-				errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", "token validation failed")))
-			return
-		}
+			if len(portalAccessAuth.AccessToken) == 0 {
+				httputil.InternalError(c, ctx,
+					errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", "invalid bearer token format")))
+				return
+			}
 
-		// 将用户信息存储到上下文
-		logs.CtxInfof(c, "PortalOAuth2AuthMW: user authenticated, userId=%s", userInfo.UserID)
-		ctxcache.Store(c, consts.PortalUserInfoKeyInCtx, userInfo)
+			// 验证令牌并获取用户信息
+			userInfo, err = validatePortalToken(c, portalAccessAuth.AccessToken)
+			if err != nil {
+				logs.CtxErrorf(c, "validatePortalToken failed, err=%v", err)
+				httputil.InternalError(c, ctx,
+					errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", "token validation failed")))
+				return
+			}
+
+			// 缓存用户信息
+			ctxcache.Store(c, cacheKey, &CachedPortalUserInfo{
+				UserInfo: userInfo,
+				CachedAt: time.Now(),
+			})
+
+			logs.CtxInfof(c, "PortalOAuth2AuthMW: user authenticated, userId=%s", userInfo.UserID)
+			// 将用户信息存储到上下文
+			ctxcache.Store(c, consts.PortalUserInfoKeyInCtx, userInfo)
+		}
 
 		// set Cookie
 		s := ctx.Cookie(entity.SessionKey)
@@ -161,13 +195,13 @@ func parseBearerToken(authHeader string) string {
 }
 
 // 根据code获取Token
-func getTokenByCode(ctx context.Context, code string) (token string, err error) {
+func getTokenByCode(ctx context.Context, code string) (*PortalAccessAuth, error) {
 	// 构建请求到门户认证中心的Token接口
 	portalTokenURL := fmt.Sprintf("%s/auth/oauth2/token", portalBaseUrl) // 替换为实际的门户地址
 
 	req, err := http.NewRequestWithContext(ctx, "POST", portalTokenURL, nil)
 	if err != nil {
-		return "", fmt.Errorf("create request failed: %w", err)
+		return nil, fmt.Errorf("create request failed: %w", err)
 	}
 	clientAuth := fmt.Sprintf("%s:%s", clientID, clientSecret)
 	req.Header.Add("Authorization", base64.StdEncoding.EncodeToString([]byte(clientAuth)))
@@ -181,27 +215,70 @@ func getTokenByCode(ctx context.Context, code string) (token string, err error) 
 	client := &http.Client{}
 	resp, err := client.Do(req)
 	if err != nil {
-		return "", fmt.Errorf("request portal token failed: %w", err)
+		return nil, fmt.Errorf("request portal token failed: %w", err)
 	}
 	defer resp.Body.Close()
 
 	// 解析响应
 	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("portal returned status: %d", resp.StatusCode)
+		return nil, fmt.Errorf("portal returned status: %d", resp.StatusCode)
 	}
 
 	// 这里需要根据门户实际返回的JSON结构进行解析
 	var result PortalAccessAuth
 
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return "", fmt.Errorf("decode response failed: %w", err)
+		return nil, fmt.Errorf("decode response failed: %w", err)
 	}
 
 	if result.Code != 200 {
-		return "", fmt.Errorf("portal error: %s", result.Msg)
+		return nil, fmt.Errorf("portal error: %s", result.Msg)
 	}
 
-	return result.AccessToken, nil
+	return &result, nil
+}
+
+// 使用刷新令牌获取新的访问令牌
+func refreshToken(ctx context.Context, refreshToken string) (*PortalAccessAuth, error) {
+	// 构建请求到门户认证中心的Token刷新接口
+	portalTokenURL := fmt.Sprintf("%s/auth/oauth2/token", portalBaseUrl)
+
+	req, err := http.NewRequestWithContext(ctx, "POST", portalTokenURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("create refresh request failed: %w", err)
+	}
+	clientAuth := fmt.Sprintf("%s:%s", clientID, clientSecret)
+	req.Header.Add("Authorization", base64.StdEncoding.EncodeToString([]byte(clientAuth)))
+
+	// 添加刷新令牌参数
+	q := req.URL.Query()
+	q.Add("grant_type", "refresh_token")
+	q.Add("refresh_token", refreshToken)
+	req.URL.RawQuery = q.Encode()
+
+	// 发送请求
+	client := &http.Client{}
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("request portal token refresh failed: %w", err)
+	}
+	defer resp.Body.Close()
+
+	// 解析响应
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("portal returned status: %d", resp.StatusCode)
+	}
+
+	var result PortalAccessAuth
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return nil, fmt.Errorf("decode refresh response failed: %w", err)
+	}
+
+	if result.Code != 200 {
+		return nil, fmt.Errorf("portal error: %s", result.Msg)
+	}
+
+	return &result, nil
 }
 
 // 验证门户token并获取用户信息
