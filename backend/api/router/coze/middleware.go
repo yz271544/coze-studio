@@ -1570,3 +1570,38 @@ func _getonlineappdataMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }
+
+func _oauth2Mw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _refreshtokenMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _exchangetokenMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _getuserinfoMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _passportwebuniqnameloginpostMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _uniqnameMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _login0Mw() []app.HandlerFunc {
+	// your code...
+	return nil
+}

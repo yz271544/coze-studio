@@ -69,6 +69,7 @@ func (s *OpenAuthApplicationService) GetPersonalAccessTokenAndPermission(ctx con
 			CreatedAt: apiKeyResp.CreatedAt,
 			UpdatedAt: apiKeyResp.UpdatedAt,
 		},
+		Token: &apiKeyResp.OriginApiKey,
 	}
 	return resp, nil
 }

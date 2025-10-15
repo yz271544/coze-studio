@@ -53,6 +53,7 @@ func (a *ApiKeyDAO) Create(ctx context.Context, do *entity.CreateApiKey) (*entit
 	}
 	originApiKey, md5Key := a.getAPIKey(poData.ID)
 	poData.APIKey = md5Key
+	poData.OriginAPIKey = originApiKey
 	err = a.dbQuery.APIKey.WithContext(ctx).Create(poData)
 	if err != nil {
 		return nil, err

@@ -79,13 +79,14 @@ func (a *apiAuthImpl) buildPoData2ApiKey(apiKey []*model.APIKey) []*entity.ApiKe
 
 	apiKeyData := slices.Transform(apiKey, func(a *model.APIKey) *entity.ApiKey {
 		return &entity.ApiKey{
-			ID:         a.ID,
-			Name:       a.Name,
-			ApiKey:     a.APIKey,
-			UserID:     a.UserID,
-			ExpiredAt:  a.ExpiredAt,
-			CreatedAt:  a.CreatedAt,
-			LastUsedAt: a.LastUsedAt,
+			ID:           a.ID,
+			Name:         a.Name,
+			ApiKey:       a.APIKey,
+			OriginApiKey: a.OriginAPIKey,
+			UserID:       a.UserID,
+			ExpiredAt:    a.ExpiredAt,
+			CreatedAt:    a.CreatedAt,
+			LastUsedAt:   a.LastUsedAt,
 		}
 	})
 

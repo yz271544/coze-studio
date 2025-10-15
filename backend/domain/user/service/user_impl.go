@@ -71,7 +71,7 @@ func (u *userImpl) Login(ctx context.Context, email, password string) (user *use
 	}
 
 	if !exist {
-		return nil, errorx.New(errno.ErrUserInfoInvalidateCode)
+		return nil, errorx.New(errno.ErrUserInfoNotExistCode)
 	}
 
 	// Verify the password using the Argon2id algorithm
@@ -81,6 +81,53 @@ func (u *userImpl) Login(ctx context.Context, email, password string) (user *use
 	}
 	if !valid {
 		return nil, errorx.New(errno.ErrUserInfoInvalidateCode)
+	}
+
+	uniqueSessionID, err := u.IDGen.GenID(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate session id: %w", err)
+	}
+
+	sessionKey, err := generateSessionKey(uniqueSessionID)
+	if err != nil {
+		return nil, err
+	}
+
+	// Update user session key
+	err = u.UserRepo.UpdateSessionKey(ctx, userModel.ID, sessionKey)
+	if err != nil {
+		return nil, err
+	}
+
+	userModel.SessionKey = sessionKey
+
+	resURL, err := u.IconOSS.GetObjectUrl(ctx, userModel.IconURI)
+	if err != nil {
+		return nil, err
+	}
+
+	return userPo2Do(userModel, resURL), nil
+}
+
+func (u *userImpl) LoginByUniqName(ctx context.Context, uniqName, password string) (user *userEntity.User, err error) {
+	userModel, exist, err := u.UserRepo.GetUsersByUniqName(ctx, uniqName)
+	if err != nil {
+		return nil, err
+	}
+
+	if !exist {
+		return nil, errorx.New(errno.ErrUserInfoNotExistCode)
+	}
+
+	// Verify the password using the Argon2id algorithm
+	if password != "" {
+		valid, err := verifyPassword(password, userModel.Password)
+		if err != nil {
+			return nil, err
+		}
+		if !valid {
+			return nil, errorx.New(errno.ErrUserInfoInvalidateCode)
+		}
 	}
 
 	uniqueSessionID, err := u.IDGen.GenID(ctx)

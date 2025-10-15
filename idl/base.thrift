@@ -40,3 +40,12 @@ struct EmptyRpcReq {
 struct EmptyRpcResp {
     255: optional BaseResp BaseResp,
 }
+
+union AnyValue {
+    1: i32 intValue
+    2: string stringValue
+    3: bool boolValue
+    4: double doubleValue
+    5: list<AnyValue> listValue
+    6: map<string, AnyValue> mapValue
+}

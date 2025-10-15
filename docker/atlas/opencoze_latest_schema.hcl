@@ -281,6 +281,11 @@ table "api_key" {
     default = 0
     comment = "api key type "
   }
+  column "origin_api_key" {
+    null    = false
+    type    = varchar(255)
+    comment = "origin api key"
+  }
   primary_key {
     columns = [column.id]
   }
