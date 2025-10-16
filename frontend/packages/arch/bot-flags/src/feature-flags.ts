@@ -3319,7 +3319,7 @@ export interface FEATURE_FLAGS extends Record<string, boolean> {
 
   /**
    *
-   * 扣子罗盘在扣子的入口
+   * 智能体罗盘在智能体的入口
    *
    * Creator: ** wangziqiang.carl **
    *
