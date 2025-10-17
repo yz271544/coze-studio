@@ -132,3 +132,7 @@ const (
 	DisableUserRegistration = "DISABLE_USER_REGISTRATION"
 	AllowRegistrationEmail  = "ALLOW_REGISTRATION_EMAIL"
 )
+
+const (
+	DefaultPasswordForUniqNameRegister = "DEFAULT_PASSWORD_FOR_UNIQ_NAME_REGISTER"
+)

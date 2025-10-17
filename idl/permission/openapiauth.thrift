@@ -92,6 +92,7 @@ struct GetPersonalAccessTokenAndPermissionRequest {
 
 struct GetPersonalAccessTokenAndPermissionResponseData {
     1: required PersonalAccessToken personal_access_token
+    2: optional string token
 }
 
 struct GetPersonalAccessTokenAndPermissionResponse {

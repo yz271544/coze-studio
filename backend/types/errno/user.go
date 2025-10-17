@@ -32,6 +32,8 @@ const (
 	ErrUserInvalidParamCode           = 700000006
 	ErrUserPermissionCode             = 700000007
 	ErrNotAllowedRegisterCode         = 700000008
+	ErrUserInfoNotExistCode           = 700000009
+	ErrInternalErrorCode              = 700009999
 )
 
 func init() {

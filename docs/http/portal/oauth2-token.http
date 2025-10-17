@@ -1,0 +1,18 @@
+### POST /auth/oauth2/token
+POST http://{{host}}:{{port}}/sxzs-portal/auth/oauth2/token?grant_type=authorization_code&code=6sLYJNkUc8dvrr0fhmIxkgq5Zsb2kXWHtzvSgkV6G8tU8Ba8dZwXUBQw2Wk0
+Content-Type: application/json
+Authorization: Basic NDZhOTUxYTczY2VlY2MwOTJmYmQzODFkM2VkMWE1YjE6Y296ZWx5bmRvbg==
+### Response
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Thu, 16 Oct 2025 01:28:30 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+
+{
+  "code": 500,
+  "msg": "无效 code: 6sLYJNkUc8dvrr0fhmIxkgq5Zsb2kXWHtzvSgkV6G8tU8Ba8dZwXUBQw2Wk0",
+  "data": null
+}
+###
