@@ -293,7 +293,7 @@ func GetUserInfo(ctx context.Context, c *app.RequestContext) {
 	}
 
 	// 构建请求到门户认证中心的用户信息接口
-	portalUserInfoURL := fmt.Sprintf("%s/auth/oauth2/userinfo", os.Getenv("PORTAL_BASE_URL"))
+	portalUserInfoURL := fmt.Sprintf("%s/auth/oauth2/userInfo", os.Getenv("PORTAL_BASE_URL"))
 
 	httpReq, err := http.NewRequestWithContext(ctx, "GET", portalUserInfoURL, nil)
 	if err != nil {
@@ -429,7 +429,7 @@ func getTokenByCode(ctx context.Context, code string) (*PortalAccessAuth, error)
 // 验证门户token并获取用户信息
 func validatePortalToken(ctx context.Context, accessToken string) (*PortalUserInfo, error) {
 	// 构建请求到门户认证中心的用户信息接口
-	portalUserInfoURL := fmt.Sprintf("%s/auth/oauth2/userinfo", os.Getenv("PORTAL_BASE_URL")) // 替换为实际的门户地址
+	portalUserInfoURL := fmt.Sprintf("%s/auth/oauth2/userInfo", os.Getenv("PORTAL_BASE_URL")) // 替换为实际的门户地址
 
 	req, err := http.NewRequestWithContext(ctx, "GET", portalUserInfoURL, nil)
 	if err != nil {

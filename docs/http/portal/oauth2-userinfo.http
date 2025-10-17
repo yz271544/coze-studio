@@ -1,6 +1,29 @@
 ### GET /auth/oauth2/userinfo
-GET http://{{host}}:{{port}}/sxzs-portal/auth/oauth2/userinfo?access_token=KH3QHnh4IZYnv3raPokYxNPRzeJ5kum9qWsq51ctYtPt5J0VPeMgKDT5egDE
+GET http://{{host}}:{{port}}/sxzs-portal/auth/oauth2/userInfo?access_token=Lj3krchncbC4Cbjx2er32FSk7pck2KTtzlEEmbt7f1nMvNS4WqRSnDJmEhVd
 Content-Type: application/json
+
+### Response success
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Fri, 17 Oct 2025 11:45:11 GMT
+Content-Type: application/json;charset=utf-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+
+{
+  "code": 200,
+  "msg": "OAuth-Server 认证中心获取用户信息成功",
+  "data": {
+    "userInfo": {
+      "userId": "1",
+      "userName": "admin",
+      "nickName": "疯狂的狮子Li",
+      "email": "crazyLionLi@163.com",
+      "phonenumber": null
+    },
+    "appMenuIdList": []
+  }
+}
 
 ### Response failed
 HTTP/1.1 200 OK
