@@ -432,12 +432,12 @@ func Register(r *server.Hertz) {
 				_upload1.POST("/auth_token", append(_getworkflowuploadauthtokenMw(), coze.GetWorkflowUploadAuthToken)...)
 			}
 		}
-	}
-	{
-		_oauth2 := root.Group("/oauth2", _oauth2Mw()...)
-		_oauth2.POST("/refresh", append(_refreshtokenMw(), coze.RefreshToken)...)
-		_oauth2.GET("/token", append(_exchangetokenMw(), coze.ExchangeToken)...)
-		_oauth2.GET("/userinfo", append(_getuserinfoMw(), coze.GetUserInfo)...)
+		{
+			_oauth2 := _api.Group("/oauth2", _oauth2Mw()...)
+			_oauth2.POST("/refresh", append(_refreshtokenMw(), coze.RefreshToken)...)
+			_oauth2.GET("/token", append(_exchangetokenMw(), coze.ExchangeToken)...)
+			_oauth2.GET("/userinfo", append(_getuserinfoMw(), coze.GetUserInfo)...)
+		}
 	}
 	{
 		_v1 := root.Group("/v1", _v1Mw()...)

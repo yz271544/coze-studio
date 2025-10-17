@@ -35,7 +35,7 @@ import (
 var noNeedSessionCheckPath = map[string]bool{
 	"/api/passport/web/email/login/":       true,
 	"/api/passport/web/email/register/v2/": true,
-	"/oauth2/token":                        true,
+	"/api/oauth2/token":                    true,
 	"/api/portal/oauth2/token":             true,
 }
 
