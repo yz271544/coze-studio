@@ -102,7 +102,7 @@ func (a *ApiKeyDAO) getAPIKey(id int64) (string, string) {
 func (a *ApiKeyDAO) encryptAesAPIKey(id int64) (string, string) {
 	hash := sha256.Sum256([]byte(fmt.Sprintf("%d", id)))
 	apiKey := "pat_" + hex.EncodeToString(hash[:])
-	apiKeyAesSeed := os.Getenv("API_KEY_AES_SEED")
+	apiKeyAesSeed := os.Getenv("API_KEY_ENCRYPT_SEED")
 	if apiKeyAesSeed == "" {
 		return "", ""
 	}
@@ -115,7 +115,7 @@ func (a *ApiKeyDAO) encryptAesAPIKey(id int64) (string, string) {
 }
 
 func (a *ApiKeyDAO) decryptAesAPIKey(aesEncryptApiKey string) string {
-	apiKeyAesSeed := os.Getenv("API_KEY_AES_SEED")
+	apiKeyAesSeed := os.Getenv("API_KEY_ENCRYPT_SEED")
 	if apiKeyAesSeed == "" {
 		return ""
 	}
