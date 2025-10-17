@@ -6,14 +6,14 @@ namespace go portal
 struct PortalAccessAuth {
     1: i32 code,
     2: string msg,
-    3: base.AnyValue data,
+    3: optional string data,
     4: string token_type,
     5: string access_token,
     6: string refresh_token,
     7: i64 expires_in,
     8: i64 refresh_expires_in,
     9: string client_id,
-    10: base.AnyValue scope,
+    10: optional string scope,
 }
 
 struct PortalUserInfo {
@@ -84,11 +84,11 @@ struct ExchangeTokenResponse {
 // 门户认证服务
 service PortalService {
     // 交换授权码获取访问令牌
-    ExchangeTokenResponse ExchangeToken(1: ExchangeTokenRequest req) (api.get="/oauth2/token"),
+    ExchangeTokenResponse ExchangeToken(1: ExchangeTokenRequest req) (api.get="/api/oauth2/token"),
     
     // 刷新访问令牌
-    RefreshTokenResponse RefreshToken(1: RefreshTokenRequest req) (api.post="/oauth2/refresh"),
+    RefreshTokenResponse RefreshToken(1: RefreshTokenRequest req) (api.post="/api/oauth2/refresh"),
     
     // 获取用户信息
-    GetUserInfoResponse GetUserInfo(1: string access_token) (api.get="/oauth2/userinfo"),
+    GetUserInfoResponse GetUserInfo(1: string access_token) (api.get="/api/oauth2/userinfo"),
 }

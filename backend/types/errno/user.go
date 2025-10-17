@@ -84,4 +84,11 @@ func init() {
 		"authentication failed: {reason}",
 		code.WithAffectStability(false),
 	)
+
+	code.Register(
+		ErrInternalErrorCode,
+		"internal error: {msg}",
+		code.WithAffectStability(false),
+	)
+
 }

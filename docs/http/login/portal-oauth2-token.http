@@ -1,3 +1,3 @@
 ### GET portal oath2 token exchange
-GET http://{{host}}:{{port}}/oauth2/token?code=5CweBa2O2dJspNnwOr41uILd9qc4EGNprQURbqM4Hopt9E7bobphps5hjhki
+GET http://{{host}}:{{port}}/api/oauth2/token?code=YXlfXdWLwABAtXbbkEGWfRB85IXCOwXXIA7wOzeTHSKGreYiHzQhhx51Os8N
 ###

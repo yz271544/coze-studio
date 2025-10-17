@@ -1,8 +1,8 @@
 ### GET /auth/oauth2/userinfo
-GET http://{{host}}:{{port}}/sxzs-portal/auth/oauth2/userinfo?access_token=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIxZGM0YzYxNy1lY2E3LTRhYjItYmYzMy1hY2I0YjYyYzYyM2EiLCJzdWIiOiIxIiwic2NvcGUiOlsicmVhZCJdLCJhdXRob3JpdGllcyI6WyJST0xFX1VTRVIiXSwiaXNzIjoiaHR0cDovL3N4enMtcG9ydGFsIiwiZXhwIjoxOTAxMjA5MjAwLCJpYXQiOjE5MDEyMDU2MDB9.W6Hk7gk3bFq8v1Hh5rX0K4uP1uX1fQ
+GET http://{{host}}:{{port}}/sxzs-portal/auth/oauth2/userinfo?access_token=KH3QHnh4IZYnv3raPokYxNPRzeJ5kum9qWsq51ctYtPt5J0VPeMgKDT5egDE
 Content-Type: application/json
 
-### Response
+### Response failed
 HTTP/1.1 200 OK
 Server: nginx/1.27.5
 Date: Thu, 16 Oct 2025 01:36:52 GMT

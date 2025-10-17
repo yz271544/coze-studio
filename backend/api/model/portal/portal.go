@@ -22,21 +22,20 @@ import (
 	"context"
 	"fmt"
 	"github.com/apache/thrift/lib/go/thrift"
-	"github.com/coze-dev/coze-studio/backend/api/model/base"
 )
 
 // 门户认证返回的Token结构
 type PortalAccessAuth struct {
-	Code             int32          `thrift:"code,1" form:"code" json:"code" query:"code"`
-	Msg              string         `thrift:"msg,2" form:"msg" json:"msg" query:"msg"`
-	Data             *base.AnyValue `thrift:"data,3" form:"data" json:"data" query:"data"`
-	TokenType        string         `thrift:"token_type,4" form:"token_type" json:"token_type" query:"token_type"`
-	AccessToken      string         `thrift:"access_token,5" form:"access_token" json:"access_token" query:"access_token"`
-	RefreshToken     string         `thrift:"refresh_token,6" form:"refresh_token" json:"refresh_token" query:"refresh_token"`
-	ExpiresIn        int64          `thrift:"expires_in,7" form:"expires_in" json:"expires_in" query:"expires_in"`
-	RefreshExpiresIn int64          `thrift:"refresh_expires_in,8" form:"refresh_expires_in" json:"refresh_expires_in" query:"refresh_expires_in"`
-	ClientID         string         `thrift:"client_id,9" form:"client_id" json:"client_id" query:"client_id"`
-	Scope            *base.AnyValue `thrift:"scope,10" form:"scope" json:"scope" query:"scope"`
+	Code             int32   `thrift:"code,1" form:"code" json:"code" query:"code"`
+	Msg              string  `thrift:"msg,2" form:"msg" json:"msg" query:"msg"`
+	Data             *string `thrift:"data,3,optional" form:"data" json:"data,omitempty" query:"data"`
+	TokenType        string  `thrift:"token_type,4" form:"token_type" json:"token_type" query:"token_type"`
+	AccessToken      string  `thrift:"access_token,5" form:"access_token" json:"access_token" query:"access_token"`
+	RefreshToken     string  `thrift:"refresh_token,6" form:"refresh_token" json:"refresh_token" query:"refresh_token"`
+	ExpiresIn        int64   `thrift:"expires_in,7" form:"expires_in" json:"expires_in" query:"expires_in"`
+	RefreshExpiresIn int64   `thrift:"refresh_expires_in,8" form:"refresh_expires_in" json:"refresh_expires_in" query:"refresh_expires_in"`
+	ClientID         string  `thrift:"client_id,9" form:"client_id" json:"client_id" query:"client_id"`
+	Scope            *string `thrift:"scope,10,optional" form:"scope" json:"scope,omitempty" query:"scope"`
 }
 
 func NewPortalAccessAuth() *PortalAccessAuth {
@@ -54,13 +53,13 @@ func (p *PortalAccessAuth) GetMsg() (v string) {
 	return p.Msg
 }
 
-var PortalAccessAuth_Data_DEFAULT *base.AnyValue
+var PortalAccessAuth_Data_DEFAULT string
 
-func (p *PortalAccessAuth) GetData() (v *base.AnyValue) {
+func (p *PortalAccessAuth) GetData() (v string) {
 	if !p.IsSetData() {
 		return PortalAccessAuth_Data_DEFAULT
 	}
-	return p.Data
+	return *p.Data
 }
 
 func (p *PortalAccessAuth) GetTokenType() (v string) {
@@ -87,13 +86,13 @@ func (p *PortalAccessAuth) GetClientID() (v string) {
 	return p.ClientID
 }
 
-var PortalAccessAuth_Scope_DEFAULT *base.AnyValue
+var PortalAccessAuth_Scope_DEFAULT string
 
-func (p *PortalAccessAuth) GetScope() (v *base.AnyValue) {
+func (p *PortalAccessAuth) GetScope() (v string) {
 	if !p.IsSetScope() {
 		return PortalAccessAuth_Scope_DEFAULT
 	}
-	return p.Scope
+	return *p.Scope
 }
 
 var fieldIDToName_PortalAccessAuth = map[int16]string{
@@ -152,7 +151,7 @@ func (p *PortalAccessAuth) Read(iprot thrift.TProtocol) (err error) {
 				goto SkipFieldError
 			}
 		case 3:
-			if fieldTypeId == thrift.STRUCT {
+			if fieldTypeId == thrift.STRING {
 				if err = p.ReadField3(iprot); err != nil {
 					goto ReadFieldError
 				}
@@ -208,7 +207,7 @@ func (p *PortalAccessAuth) Read(iprot thrift.TProtocol) (err error) {
 				goto SkipFieldError
 			}
 		case 10:
-			if fieldTypeId == thrift.STRUCT {
+			if fieldTypeId == thrift.STRING {
 				if err = p.ReadField10(iprot); err != nil {
 					goto ReadFieldError
 				}
@@ -267,9 +266,12 @@ func (p *PortalAccessAuth) ReadField2(iprot thrift.TProtocol) error {
 	return nil
 }
 func (p *PortalAccessAuth) ReadField3(iprot thrift.TProtocol) error {
-	_field := base.NewAnyValue()
-	if err := _field.Read(iprot); err != nil {
+
+	var _field *string
+	if v, err := iprot.ReadString(); err != nil {
 		return err
+	} else {
+		_field = &v
 	}
 	p.Data = _field
 	return nil
@@ -341,9 +343,12 @@ func (p *PortalAccessAuth) ReadField9(iprot thrift.TProtocol) error {
 	return nil
 }
 func (p *PortalAccessAuth) ReadField10(iprot thrift.TProtocol) error {
-	_field := base.NewAnyValue()
-	if err := _field.Read(iprot); err != nil {
+
+	var _field *string
+	if v, err := iprot.ReadString(); err != nil {
 		return err
+	} else {
+		_field = &v
 	}
 	p.Scope = _field
 	return nil
@@ -446,14 +451,16 @@ WriteFieldEndError:
 	return thrift.PrependError(fmt.Sprintf("%T write field 2 end error: ", p), err)
 }
 func (p *PortalAccessAuth) writeField3(oprot thrift.TProtocol) (err error) {
-	if err = oprot.WriteFieldBegin("data", thrift.STRUCT, 3); err != nil {
-		goto WriteFieldBeginError
-	}
-	if err := p.Data.Write(oprot); err != nil {
-		return err
-	}
-	if err = oprot.WriteFieldEnd(); err != nil {
-		goto WriteFieldEndError
+	if p.IsSetData() {
+		if err = oprot.WriteFieldBegin("data", thrift.STRING, 3); err != nil {
+			goto WriteFieldBeginError
+		}
+		if err := oprot.WriteString(*p.Data); err != nil {
+			return err
+		}
+		if err = oprot.WriteFieldEnd(); err != nil {
+			goto WriteFieldEndError
+		}
 	}
 	return nil
 WriteFieldBeginError:
@@ -558,14 +565,16 @@ WriteFieldEndError:
 	return thrift.PrependError(fmt.Sprintf("%T write field 9 end error: ", p), err)
 }
 func (p *PortalAccessAuth) writeField10(oprot thrift.TProtocol) (err error) {
-	if err = oprot.WriteFieldBegin("scope", thrift.STRUCT, 10); err != nil {
-		goto WriteFieldBeginError
-	}
-	if err := p.Scope.Write(oprot); err != nil {
-		return err
-	}
-	if err = oprot.WriteFieldEnd(); err != nil {
-		goto WriteFieldEndError
+	if p.IsSetScope() {
+		if err = oprot.WriteFieldBegin("scope", thrift.STRING, 10); err != nil {
+			goto WriteFieldBeginError
+		}
+		if err := oprot.WriteString(*p.Scope); err != nil {
+			return err
+		}
+		if err = oprot.WriteFieldEnd(); err != nil {
+			goto WriteFieldEndError
+		}
 	}
 	return nil
 WriteFieldBeginError:
