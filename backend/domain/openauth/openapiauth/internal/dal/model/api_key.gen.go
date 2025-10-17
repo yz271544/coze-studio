@@ -34,7 +34,6 @@ type APIKey struct {
 	UpdatedAt    int64  `gorm:"column:updated_at;not null;autoUpdateTime:milli;comment:Update Time in Milliseconds" json:"updated_at"` // Update Time in Milliseconds
 	LastUsedAt   int64  `gorm:"column:last_used_at;not null;comment:Used Time in Milliseconds" json:"last_used_at"`                    // Used Time in Milliseconds
 	AkType       int32  `gorm:"column:ak_type;not null;comment:api key type" json:"ak_type"`                                           // api key type
-	OriginAPIKey string `gorm:"column:origin_api_key;not null;comment:origin api key" json:"origin_api_key"`                           // origin api key
 }
 
 // TableName APIKey's table name
