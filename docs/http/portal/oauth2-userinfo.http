@@ -1,5 +1,5 @@
 ### GET /auth/oauth2/userinfo
-GET http://{{host}}:{{port}}/sxzs-portal/auth/oauth2/userInfo?access_token=Lj3krchncbC4Cbjx2er32FSk7pck2KTtzlEEmbt7f1nMvNS4WqRSnDJmEhVd
+GET http://{{host}}:{{port}}/sxzs-portal/auth/oauth2/userInfo?access_token=qahOftC0qa8Kjk5Nm3AgxjYaC8yMw9gO1Gq6JjjCU9FU2ZvwdhmzFyg2tDlM
 Content-Type: application/json
 
 ### Response success

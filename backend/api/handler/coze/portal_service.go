@@ -35,7 +35,6 @@ import (
 	"github.com/coze-dev/coze-studio/backend/api/model/portal"
 	"github.com/coze-dev/coze-studio/backend/application/user"
 	"github.com/coze-dev/coze-studio/backend/domain/user/entity"
-	"github.com/coze-dev/coze-studio/backend/pkg/ctxcache"
 	"github.com/coze-dev/coze-studio/backend/pkg/errorx"
 	"github.com/coze-dev/coze-studio/backend/pkg/hertzutil/domain"
 	"github.com/coze-dev/coze-studio/backend/pkg/i18n"
@@ -103,7 +102,7 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 	}
 
 	passportReq := passport.PassportWebUniqNameLoginPostRequest{
-		UniqName: userInfo.UserName,
+		UniqName: userInfo.UserInfo.UserName,
 		Password: nil,
 	}
 
@@ -115,14 +114,14 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 	if err != nil {
 		var customErr errorx.StatusError
 		if errors.As(err, &customErr) && customErr.Code() == errno.ErrUserInfoNotExistCode {
-			logs.CtxWarnf(ctx, "not has user info yet, user=%v, prepare to auto register", userInfo.UserName)
+			logs.CtxWarnf(ctx, "not has user info yet, user=%v, prepare to auto register", userInfo.UserInfo.UserName)
 			uniqNameRegReq := passport.NewPassportWebUniqNameRegisterV2PostRequest()
-			uniqNameRegReq.UserUniqueName = userInfo.UserName
-			uniqNameRegReq.Name = &userInfo.NickName
-			uniqNameRegReq.Email = &userInfo.Email
+			uniqNameRegReq.UserUniqueName = userInfo.UserInfo.UserName
+			uniqNameRegReq.Name = &userInfo.UserInfo.NickName
+			uniqNameRegReq.Email = &userInfo.UserInfo.Email
 			passportRegResp, sessionKey, err := user.UserApplicationSVC.PassportWebUniqNameRegisterV2(ctx, string(i18n.LocaleZH), uniqNameRegReq)
 			if err != nil {
-				logs.CtxErrorf(ctx, "auto register user %v failed, err=%v", userInfo.UserName, err)
+				logs.CtxErrorf(ctx, "auto register user %v failed, err=%v", userInfo.UserInfo.UserName, err)
 				httputil.InternalError(ctx, c,
 					errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", "token validation failed")))
 				return
@@ -143,26 +142,6 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 		"/", domain.GetOriginHost(c),
 		protocol.CookieSameSiteDefaultMode,
 		false, true)
-
-	s := c.Cookie(entity.SessionKey)
-	if len(s) == 0 {
-		logs.Errorf("[SessionAuthMW] session id is nil")
-		httputil.InternalError(ctx, c,
-			errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", "missing session_key in cookie")))
-		return
-	}
-	// save to server
-	// sessionID -> sessionData
-	session, err := user.UserApplicationSVC.ValidateSession(ctx, string(s))
-	if err != nil {
-		logs.Errorf("[SessionAuthMW] validate session failed, err: %v", err)
-		httputil.InternalError(ctx, c, err)
-		return
-	}
-
-	if session != nil {
-		ctxcache.Store(ctx, consts.SessionDataKeyInCtx, session)
-	}
 
 	if cozeUserInfo == nil {
 		httputil.InternalError(ctx, c,
@@ -442,7 +421,7 @@ func getTokenByCode(ctx context.Context, code string) (*PortalAccessAuth, error)
 }
 
 // 验证门户token并获取用户信息
-func validatePortalToken(ctx context.Context, accessToken string) (*PortalUserInfo, error) {
+func validatePortalToken(ctx context.Context, accessToken string) (*PortalUserInfoWithMenus, error) {
 	// 构建请求到门户认证中心的用户信息接口
 	portalBaseUrl := os.Getenv("PORTAL_BASE_URL")
 	portalUserInfoPath := os.Getenv("PORTAL_USERINFO_PATH")
@@ -467,7 +446,12 @@ func validatePortalToken(ctx context.Context, accessToken string) (*PortalUserIn
 	if err != nil {
 		return nil, fmt.Errorf("request portal userinfo failed: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func(Body io.ReadCloser) {
+		err := Body.Close()
+		if err != nil {
+
+		}
+	}(resp.Body)
 
 	// 解析响应
 	if resp.StatusCode != http.StatusOK {
@@ -476,9 +460,9 @@ func validatePortalToken(ctx context.Context, accessToken string) (*PortalUserIn
 
 	// 这里需要根据门户实际返回的JSON结构进行解析
 	var result struct {
-		Code int            `json:"code"`
-		Msg  string         `json:"msg"`
-		Data PortalUserInfo `json:"data"`
+		Code int                     `json:"code"`
+		Msg  string                  `json:"msg"`
+		Data PortalUserInfoWithMenus `json:"data"`
 	}
 
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {

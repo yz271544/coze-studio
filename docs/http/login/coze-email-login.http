@@ -1,0 +1,36 @@
+### POST passport by email login
+POST http://{{host}}:{{port}}/api/passport/web/email/login/
+Content-Type: application/json
+
+{
+  "email": "admin@bonc.com.cn",
+  "password": "Foxmind123456!"
+}
+### Response success
+HTTP/1.1 200 OK
+Server: hertz
+Date: Fri, 17 Oct 2025 15:15:04 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 630
+X-Log-Id: 88ae1503-4ca8-4b5c-b1d8-3541b07cb517
+Set-Cookie: session_key=eyJpZCI6NzU2MjIwOTUwMDkwMDM2MDE5MiwiY3JlYXRlZF9hdCI6IjIwMjUtMTAtMTdUMjM6MTU6MDUuNTU3MDE3OTc3KzA4OjAwIiwiZXhwaXJlc19hdCI6IjIwMjUtMTEtMTZUMjM6MTU6MDUuNTU3MDE4Mjg1KzA4OjAwIn3SGYYzsWEK-YVsGOKhkMHuaggcxEF_Z151VdYypzQYNg; max-age=2592000; domain=127.0.0.1:8888; path=/; HttpOnly; SameSite
+
+{
+  "data": {
+    "user_id_str": "7562103306177216512",
+    "name": "admin",
+    "user_unique_name": "admin",
+    "email": "admin@bonc.com.cn",
+    "description": "",
+    "avatar_url": "http://localhost:9000/opencoze/default_icon/user_default_icon.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20251017%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251017T151505Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=fd4c28cf7e9276ecda75abfb473bfa62720658d2eb4ea8cf92de0f58b038e0fa",
+    "screen_name": "admin",
+    "app_user_info": {
+      "user_unique_name": "admin"
+    },
+    "locale": "zh-CN",
+    "user_create_time": 1760689380
+  },
+  "code": 0,
+  "msg": ""
+}
+###

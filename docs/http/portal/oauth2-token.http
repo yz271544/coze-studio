@@ -1,5 +1,5 @@
 ### POST /auth/oauth2/token
-POST http://{{host}}:{{port}}/sxzs-portal/auth/oauth2/token?grant_type=authorization_code&code=QnQ9NuxVBgqKC1w5lUnvvQ1lqmkkNrcb5QgZydORljPSJaXS9tKDZJV341jv
+POST http://{{host}}:{{port}}/sxzs-portal/auth/oauth2/token?grant_type=authorization_code&code=SVsOaXbkMpEs8kjV4ZoOGc3MN4I3G6teKPEaJWUVAe4boc3a2hIbxTeUcDEs
 Content-Type: application/json
 Authorization: Basic NDZhOTUxYTczY2VlY2MwOTJmYmQzODFkM2VkMWE1YjE6Y296ZWx5bmRvbg==
 
