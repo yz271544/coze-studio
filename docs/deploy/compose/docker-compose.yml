@@ -400,8 +400,8 @@ services:
       - '48889:8889'
     volumes:
       - .env:/app/.env
-      - ../backend/conf:/app/resources/conf
-      # - ../backend/static:/app/resources/static
+      - ./conf:/app/resources/conf
+      - ./static:/app/resources/static
     depends_on:
       mysql:
         condition: service_healthy
