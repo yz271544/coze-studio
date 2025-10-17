@@ -209,8 +209,13 @@ func RefreshToken(ctx context.Context, c *app.RequestContext) {
 		return
 	}
 
+	portalBaseUrl := os.Getenv("PORTAL_BASE_URL")
+	portalTokenPath := os.Getenv("PORTAL_TOKEN_PATH")
+	if portalBaseUrl == "" || portalTokenPath == "" {
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", "portal base url or token path is not configured")))
+	}
 	// 构建请求到门户认证中心的Token刷新接口
-	portalTokenURL := fmt.Sprintf("%s/auth/oauth2/token", os.Getenv("PORTAL_BASE_URL"))
+	portalTokenURL := fmt.Sprintf("%s%s", portalBaseUrl, portalTokenPath)
 
 	httpReq, err := http.NewRequestWithContext(ctx, "POST", portalTokenURL, nil)
 	if err != nil {
@@ -292,8 +297,13 @@ func GetUserInfo(ctx context.Context, c *app.RequestContext) {
 		return
 	}
 
+	portalBaseUrl := os.Getenv("PORTAL_BASE_URL")
+	portalUserInfoPath := os.Getenv("PORTAL_USERINFO_PATH")
+	if portalBaseUrl == "" || portalUserInfoPath == "" {
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", "portal base url or userinfo path is not configured")))
+	}
 	// 构建请求到门户认证中心的用户信息接口
-	portalUserInfoURL := fmt.Sprintf("%s/auth/oauth2/userInfo", os.Getenv("PORTAL_BASE_URL"))
+	portalUserInfoURL := fmt.Sprintf("%s%s", portalBaseUrl, portalUserInfoPath)
 
 	httpReq, err := http.NewRequestWithContext(ctx, "GET", portalUserInfoURL, nil)
 	if err != nil {
@@ -370,7 +380,12 @@ func parseBearerToken(authHeader string) string {
 // 根据code获取Token
 func getTokenByCode(ctx context.Context, code string) (*PortalAccessAuth, error) {
 	// 构建请求到门户认证中心的Token接口
-	portalTokenURL := fmt.Sprintf("%s/auth/oauth2/token", os.Getenv("PORTAL_BASE_URL")) // 替换为实际的门户地址
+	portalBaseUrl := os.Getenv("PORTAL_BASE_URL")
+	portalTokenPath := os.Getenv("PORTAL_TOKEN_PATH")
+	if portalBaseUrl == "" || portalTokenPath == "" {
+		return nil, fmt.Errorf("portal base url or token path is not configured")
+	}
+	portalTokenURL := fmt.Sprintf("%s%s", portalBaseUrl, portalTokenPath) // 替换为实际的门户地址
 
 	req, err := http.NewRequestWithContext(ctx, "POST", portalTokenURL, nil)
 	if err != nil {
@@ -429,7 +444,12 @@ func getTokenByCode(ctx context.Context, code string) (*PortalAccessAuth, error)
 // 验证门户token并获取用户信息
 func validatePortalToken(ctx context.Context, accessToken string) (*PortalUserInfo, error) {
 	// 构建请求到门户认证中心的用户信息接口
-	portalUserInfoURL := fmt.Sprintf("%s/auth/oauth2/userInfo", os.Getenv("PORTAL_BASE_URL")) // 替换为实际的门户地址
+	portalBaseUrl := os.Getenv("PORTAL_BASE_URL")
+	portalUserInfoPath := os.Getenv("PORTAL_USERINFO_PATH")
+	if portalBaseUrl == "" || portalUserInfoPath == "" {
+		return nil, fmt.Errorf("portal base url or userinfo path is not configured")
+	}
+	portalUserInfoURL := fmt.Sprintf("%s%s", portalBaseUrl, portalUserInfoPath) // 替换为实际的门户地址
 
 	req, err := http.NewRequestWithContext(ctx, "GET", portalUserInfoURL, nil)
 	if err != nil {
