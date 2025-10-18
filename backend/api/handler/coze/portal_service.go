@@ -38,6 +38,7 @@ import (
 	"github.com/coze-dev/coze-studio/backend/pkg/errorx"
 	"github.com/coze-dev/coze-studio/backend/pkg/hertzutil/domain"
 	"github.com/coze-dev/coze-studio/backend/pkg/i18n"
+	"github.com/coze-dev/coze-studio/backend/pkg/lang/ternary"
 	"github.com/coze-dev/coze-studio/backend/pkg/logs"
 	"github.com/coze-dev/coze-studio/backend/types/consts"
 	"github.com/coze-dev/coze-studio/backend/types/errno"
@@ -135,11 +136,14 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 	}
 
 	logs.Infof("[PassportWebUniqNameLoginPost] sessionKey: %s", sessionKey)
+	debugDomain := os.Getenv("COZE_DEBUG_DOMAIN")
+	setDomain := ternary.IFElse(debugDomain != "", debugDomain, domain.GetOriginHost(c))
+
 	// set Cookie
 	c.SetCookie(entity.SessionKey,
 		cozeSessionKey,
 		consts.SessionMaxAgeSecond,
-		"/", domain.GetOriginHost(c),
+		"/", setDomain,
 		protocol.CookieSameSiteDefaultMode,
 		false, true)
 
