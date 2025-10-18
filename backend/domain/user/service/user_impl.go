@@ -30,6 +30,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/coze-dev/coze-studio/backend/pkg/lang/ternary"
 	"golang.org/x/crypto/argon2"
 
 	uploadEntity "github.com/coze-dev/coze-studio/backend/domain/upload/entity"
@@ -363,7 +364,7 @@ func (u *userImpl) Create(ctx context.Context, req *CreateUserRequest) (user *us
 		ID:           userID,
 		IconURI:      uploadEntity.UserIconURI,
 		Name:         name,
-		UniqueName:   u.getUniqueNameFormEmail(ctx, req.Email),
+		UniqueName:   ternary.IFElse(req.UniqueName != "", req.UniqueName, u.getUniqueNameFormEmail(ctx, req.Email)),
 		Email:        req.Email,
 		Password:     hashedPassword,
 		Description:  req.Description,
