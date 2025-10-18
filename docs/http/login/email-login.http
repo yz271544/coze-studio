@@ -3,8 +3,8 @@ POST http://{{host}}:{{port}}/api/passport/web/email/login
 Content-Type: application/json
 
 {
-  "email": "yz271544@163.com",
-  "password": "Foxmind123456!"
+  "email": "crazyLionLi@163.com",
+  "password": "qNgsqGw5@N$A%8Cf"
 }
 ### Response 200
 

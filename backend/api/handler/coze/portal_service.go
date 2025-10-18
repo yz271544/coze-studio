@@ -154,8 +154,8 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 	}
 
 	data := &portal.ExchangeTokenResponse{
-		Code: 200,
-		Msg:  "ok",
+		Code: 0,
+		Msg:  "",
 		Data: &portal.User{
 			UserIDStr:      cozeUserInfo.UserIDStr,
 			Name:           cozeUserInfo.Name,
