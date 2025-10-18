@@ -1,5 +1,5 @@
 ### GET portal oath2 token exchange
-GET http://{{host}}:{{port}}/api/oauth2/token?code=LCGDtlZMBpXhzPkd26Jw2bgRYIDi1izDjWwjWFhjf1n7MOHpSdqjiIgbUkuM
+GET http://{{host}}:{{port}}/api/oauth2/token?code=pxaBzWib4jvtD8dvIUbQmcsLiRgHxp3SMx08ZBk56A1zK6a2zQBagUdywYOw
 
 ### Response success
 HTTP/1.1 200 OK

@@ -1,8 +1,11 @@
 ### POST /auth/oauth2/token
-POST http://{{host}}:{{port}}/sxzs-portal/auth/oauth2/token?grant_type=authorization_code&code=SVsOaXbkMpEs8kjV4ZoOGc3MN4I3G6teKPEaJWUVAe4boc3a2hIbxTeUcDEs
+POST http://{{host}}:{{port}}/sxzs-portal/auth/oauth2/token?grant_type=authorization_code&code=0eu9MDWioYDRsxt6MEanfVzLWFPgJcT3vlC73jZ0UR1CSO0G2MyZiUzz1MTh
 Content-Type: application/json
 Authorization: Basic NDZhOTUxYTczY2VlY2MwOTJmYmQzODFkM2VkMWE1YjE6Y296ZWx5bmRvbg==
 
+> {%
+    client.global.set("access_token", response.body.access_token)
+%}
 ### Response success
 HTTP/1.1 200 OK
 Server: nginx/1.27.5

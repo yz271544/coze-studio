@@ -35,6 +35,7 @@ import (
 	"github.com/coze-dev/coze-studio/backend/api/model/portal"
 	"github.com/coze-dev/coze-studio/backend/application/user"
 	"github.com/coze-dev/coze-studio/backend/domain/user/entity"
+	"github.com/coze-dev/coze-studio/backend/pkg/ctxcache"
 	"github.com/coze-dev/coze-studio/backend/pkg/errorx"
 	"github.com/coze-dev/coze-studio/backend/pkg/hertzutil/domain"
 	"github.com/coze-dev/coze-studio/backend/pkg/i18n"
@@ -92,6 +93,8 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 		httputil.InternalError(ctx, c, errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", err.Error())))
 		return
 	}
+
+	ctxcache.Store(ctx, consts.PortalAccessTokenKeyInCtx, portalAccessAuth.AccessToken)
 
 	// 验证令牌并获取用户信息
 	userInfo, err := validatePortalToken(ctx, portalAccessAuth.AccessToken)
@@ -368,7 +371,7 @@ func getTokenByCode(ctx context.Context, code string) (*PortalAccessAuth, error)
 	if portalBaseUrl == "" || portalTokenPath == "" {
 		return nil, fmt.Errorf("portal base url or token path is not configured")
 	}
-	portalTokenURL := fmt.Sprintf("%s%s", portalBaseUrl, portalTokenPath) // 替换为实际的门户地址
+	portalTokenURL := fmt.Sprintf("%s%s", portalBaseUrl, portalTokenPath)
 
 	req, err := http.NewRequestWithContext(ctx, "POST", portalTokenURL, nil)
 	if err != nil {
