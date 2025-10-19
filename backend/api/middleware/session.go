@@ -41,14 +41,6 @@ var noNeedSessionCheckPath = map[string]bool{
 
 func SessionAuthMW() app.HandlerFunc {
 	return func(c context.Context, ctx *app.RequestContext) {
-
-		accessToken, ok := ctxcache.Get[string](c, consts.PortalAccessTokenKeyInCtx)
-		if ok {
-			logs.Infof("[SessionAuthMW] portal access token found in ctx: %v", accessToken)
-		} else {
-			logs.Infof("[SessionAuthMW] portal access token not found in ctx")
-		}
-
 		requestAuthType := ctx.GetInt32(RequestAuthTypeStr)
 		if requestAuthType != int32(RequestAuthTypeWebAPI) {
 			ctx.Next(c)

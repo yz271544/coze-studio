@@ -35,7 +35,6 @@ import (
 	"github.com/coze-dev/coze-studio/backend/api/model/portal"
 	"github.com/coze-dev/coze-studio/backend/application/user"
 	"github.com/coze-dev/coze-studio/backend/domain/user/entity"
-	"github.com/coze-dev/coze-studio/backend/pkg/ctxcache"
 	"github.com/coze-dev/coze-studio/backend/pkg/errorx"
 	"github.com/coze-dev/coze-studio/backend/pkg/hertzutil/domain"
 	"github.com/coze-dev/coze-studio/backend/pkg/i18n"
@@ -93,8 +92,6 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 		httputil.InternalError(ctx, c, errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", err.Error())))
 		return
 	}
-
-	ctxcache.Store(ctx, consts.PortalAccessTokenKeyInCtx, portalAccessAuth.AccessToken)
 
 	// 验证令牌并获取用户信息
 	userInfo, err := validatePortalToken(ctx, portalAccessAuth.AccessToken)
@@ -154,6 +151,13 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 		httputil.InternalError(ctx, c,
 			errorx.New(errno.ErrUserResourceNotFound, errorx.KV("reason", "portal login or register failed")))
 		return
+	}
+
+	userAccessTokenKey := fmt.Sprintf("%s%d", consts.PortalAccessTokenPrefix, cozeUserInfo.UserIDStr)
+	logs.Infof(", set portal access token cache, key=%s, value=%s, ttl=%v", userAccessTokenKey, portalAccessAuth.AccessToken, portalAccessAuth.ExpiresIn)
+	err = user.UserApplicationSVC.SetCacheUserPortalAccessToken(ctx, userAccessTokenKey, portalAccessAuth.AccessToken, time.Duration(portalAccessAuth.ExpiresIn)*time.Second)
+	if err != nil {
+		logs.CtxErrorf(ctx, "SetCacheUserPortalAccessToken failed, err=%v", err)
 	}
 
 	appUserInfo := &portal.AppUserInfo{

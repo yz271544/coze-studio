@@ -30,6 +30,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/coze-dev/coze-studio/backend/infra/contract/cache"
 	"github.com/coze-dev/coze-studio/backend/pkg/lang/ternary"
 	"golang.org/x/crypto/argon2"
 
@@ -51,6 +52,7 @@ import (
 type Components struct {
 	IconOSS   storage.Storage
 	IDGen     idgen.IDGenerator
+	CacheCli  cache.Cmdable
 	UserRepo  repository.UserRepository
 	SpaceRepo repository.SpaceRepository
 }
@@ -510,6 +512,34 @@ func (u *userImpl) GetUserSpaceList(ctx context.Context, userID int64) (spaces [
 	return slices.Transform(spaceModels, func(sm *model.Space) *userEntity.Space {
 		return spacePo2Do(sm, urls[sm.IconURI])
 	}), nil
+}
+
+func (u *userImpl) CacheSet(ctx context.Context, key, value string, ttl time.Duration) error {
+	err := u.CacheCli.Set(ctx, key, value, ttl).Err()
+	if err != nil {
+		return fmt.Errorf("cache set failed: %w", err)
+	}
+	return nil
+}
+
+func (u *userImpl) CacheGet(ctx context.Context, key string) (string, error) {
+	return u.CacheCli.Get(ctx, key).Result()
+}
+
+func (u *userImpl) CacheDel(ctx context.Context, key string) error {
+	err := u.CacheCli.Del(ctx, key).Err()
+	if err != nil {
+		return fmt.Errorf("cache set failed: %w", err)
+	}
+	return nil
+}
+
+func (u *userImpl) CacheExists(ctx context.Context, key string) (bool, error) {
+	res, err := u.CacheCli.Exists(ctx, key).Result()
+	if err != nil {
+		return false, fmt.Errorf("cache exists failed: %w", err)
+	}
+	return res > 0, nil
 }
 
 func spacePo2Do(space *model.Space, iconUrl string) *userEntity.Space {

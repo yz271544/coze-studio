@@ -70,9 +70,10 @@ const (
 	WebSDKConnectorID = int64(999)
 	APIConnectorID    = int64(1024)
 
-	SessionDataKeyInCtx       = "session_data_key_in_ctx"
-	OpenapiAuthKeyInCtx       = "openapi_auth_key_in_ctx"
-	PortalAccessTokenKeyInCtx = "portal_user_info_key_in_ctx"
+	SessionDataKeyInCtx = "session_data_key_in_ctx"
+	OpenapiAuthKeyInCtx = "openapi_auth_key_in_ctx"
+
+	PortalAccessTokenPrefix = "coze_portal_access_token_"
 
 	CodeRunnerType           = "CODE_RUNNER_TYPE"
 	CodeRunnerAllowEnv       = "CODE_RUNNER_ALLOW_ENV"

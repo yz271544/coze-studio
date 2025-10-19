@@ -18,6 +18,7 @@ package service
 
 import (
 	"context"
+	"time"
 
 	"github.com/coze-dev/coze-studio/backend/domain/user/entity"
 )
@@ -78,4 +79,8 @@ type User interface {
 	MGetUserProfiles(ctx context.Context, userIDs []int64) (users []*entity.User, err error)
 	ValidateSession(ctx context.Context, sessionKey string) (session *entity.Session, exist bool, err error)
 	GetUserSpaceList(ctx context.Context, userID int64) (spaces []*entity.Space, err error)
+	CacheSet(ctx context.Context, key, value string, ttl time.Duration) error
+	CacheGet(ctx context.Context, key string) (string, error)
+	CacheDel(ctx context.Context, key string) error
+	CacheExists(ctx context.Context, key string) (bool, error)
 }

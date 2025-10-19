@@ -29,7 +29,9 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/protocol"
-	"github.com/coze-dev/coze-studio/backend/pkg/ctxcache"
+	"github.com/coze-dev/coze-studio/backend/api/internal/httputil"
+	"github.com/coze-dev/coze-studio/backend/pkg/errorx"
+	"github.com/coze-dev/coze-studio/backend/types/errno"
 
 	"github.com/coze-dev/coze-studio/backend/api/model/passport"
 	"github.com/coze-dev/coze-studio/backend/application/user"
@@ -80,13 +82,42 @@ func PassportWebLogoutGet(ctx context.Context, c *app.RequestContext) {
 		return
 	}
 
+	s := c.Cookie(entity.SessionKey)
+	if len(s) == 0 {
+		logs.Errorf("session id is nil, path: %s", string(c.GetRequest().URI().Path()))
+		httputil.InternalError(ctx, c,
+			errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", "missing session_key in cookie")))
+		return
+	}
+
+	// sessionID -> sessionData
+	session, err := user.UserApplicationSVC.ValidateSession(ctx, string(s))
+	if err != nil {
+		logs.Errorf("validate session failed, err: %v", err)
+		httputil.InternalError(ctx, c, err)
+		return
+	}
+
 	resp, err := user.UserApplicationSVC.PassportWebLogoutGet(ctx, &req)
 	if err != nil {
 		internalServerErrorResponse(ctx, c, err)
 		return
 	}
 
-	portalLogoutGet(ctx, c)
+	userAccessTokenKey := fmt.Sprintf("%s%d", consts.PortalAccessTokenPrefix, session.UserID)
+	userAccessToken, err := user.UserApplicationSVC.GetCachedUserPortalAccessToken(ctx, userAccessTokenKey)
+	if err != nil {
+		logs.Errorf("get cached access token failed: %v", err)
+		httputil.InternalError(ctx, c,
+			errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", err.Error())))
+		return
+	}
+	portalLogoutGet(ctx, userAccessToken)
+	// clear cache
+	err = user.UserApplicationSVC.DeleteCachedUserPortalAccessToken(ctx, userAccessTokenKey)
+	if err != nil {
+		logs.CtxErrorf(ctx, "delete cached user portal access token failed, key=%s, err=%v", userAccessToken, err)
+	}
 
 	c.JSON(http.StatusOK, resp)
 }
@@ -260,67 +291,61 @@ type PortalLogoutResponse struct {
 }
 
 // 登出门户的 AccessToken, 如果有的话
-func portalLogoutGet(ctx context.Context, c *app.RequestContext) {
-	accessToken, ok := ctxcache.Get[string](ctx, consts.PortalAccessTokenKeyInCtx)
-	if ok && accessToken != "" {
-		logs.CtxInfof(ctx, "found portal access token in context, proceeding to logout")
-		// 构建请求到门户认证中心的Token接口
-		portalBaseUrl := os.Getenv("PORTAL_BASE_URL")
-		portalLogoutPath := os.Getenv("PORTAL_LOGOUT_PATH")
-		if portalBaseUrl == "" || portalLogoutPath == "" {
-			logs.CtxErrorf(ctx, "portal base url or logout path is not configured")
-			return
-		}
-		portalLogoutURL := fmt.Sprintf("%s%s", portalBaseUrl, portalLogoutPath)
-
-		req, err := http.NewRequestWithContext(ctx, "GET", portalLogoutURL, nil)
-		if err != nil {
-			logs.CtxErrorf(ctx, "create portal logout request failed:, err=%v", err)
-			return
-		}
-		// 添加必要的查询参数
-		q := req.URL.Query()
-		q.Add("access_token", accessToken)
-		req.URL.RawQuery = q.Encode()
-
-		// 发送请求
-		client := &http.Client{}
-		resp, err := client.Do(req)
-		if err != nil {
-			logs.CtxErrorf(ctx, "request portal logout failed:, err=%v", err)
-			return
-		}
-		defer func(Body io.ReadCloser) {
-			err := Body.Close()
-			if err != nil {
-				logs.CtxErrorf(ctx, "close response body failed:, err=%v", err)
-			}
-		}(resp.Body)
-
-		// 解析响应
-		if resp.StatusCode != http.StatusOK {
-			logs.CtxErrorf(ctx, "portal logout failed, status code=%v", resp.StatusCode)
-			return
-		}
-		logs.CtxDebugf(ctx, "request portal logout success, status code=%v", resp.StatusCode)
-
-		// 这里需要根据门户实际返回的JSON结构进行解析
-		var result PortalLogoutResponse
-
-		if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-			logs.CtxErrorf(ctx, "decode portal logout response failed:, err=%v", err)
-			return
-		}
-
-		if result.Code != 200 {
-			logs.CtxErrorf(ctx, "portal logout failed, code=%v, msg=%v", result.Code, result.Msg)
-			return
-		}
-
-		// delete PortalAccessTokenKeyInCtx from ctxcache
-		logs.CtxInfof(ctx, "portal logout success")
-		ctxcache.Store(ctx, consts.PortalAccessTokenKeyInCtx, "")
-	} else {
-		logs.CtxInfof(ctx, "no portal access token found in context")
+func portalLogoutGet(ctx context.Context, accessToken string) {
+	logs.CtxInfof(ctx, "found portal access token: %s, proceeding to logout", accessToken)
+	// 构建请求到门户认证中心的Token接口
+	portalBaseUrl := os.Getenv("PORTAL_BASE_URL")
+	portalLogoutPath := os.Getenv("PORTAL_LOGOUT_PATH")
+	if portalBaseUrl == "" || portalLogoutPath == "" {
+		logs.CtxErrorf(ctx, "portal base url or logout path is not configured")
+		return
 	}
+	portalLogoutURL := fmt.Sprintf("%s%s", portalBaseUrl, portalLogoutPath)
+
+	req, err := http.NewRequestWithContext(ctx, "GET", portalLogoutURL, nil)
+	if err != nil {
+		logs.CtxErrorf(ctx, "create portal logout request failed:, err=%v", err)
+		return
+	}
+	// 添加必要的查询参数
+	q := req.URL.Query()
+	q.Add("access_token", accessToken)
+	req.URL.RawQuery = q.Encode()
+
+	// 发送请求
+	client := &http.Client{}
+	resp, err := client.Do(req)
+	if err != nil {
+		logs.CtxErrorf(ctx, "request portal logout failed:, err=%v", err)
+		return
+	}
+	defer func(Body io.ReadCloser) {
+		err := Body.Close()
+		if err != nil {
+			logs.CtxErrorf(ctx, "close response body failed:, err=%v", err)
+		}
+	}(resp.Body)
+
+	// 解析响应
+	if resp.StatusCode != http.StatusOK {
+		logs.CtxErrorf(ctx, "portal logout failed, status code=%v", resp.StatusCode)
+		return
+	}
+	logs.CtxDebugf(ctx, "request portal logout success, status code=%v", resp.StatusCode)
+
+	// 这里需要根据门户实际返回的JSON结构进行解析
+	var result PortalLogoutResponse
+
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		logs.CtxErrorf(ctx, "decode portal logout response failed:, err=%v", err)
+		return
+	}
+
+	if result.Code != 200 {
+		logs.CtxErrorf(ctx, "portal logout failed, code=%v, msg=%v", result.Code, result.Msg)
+		return
+	}
+
+	// delete PortalAccessTokenPrefix from ctxcache
+	logs.CtxInfof(ctx, "portal logout success")
 }
