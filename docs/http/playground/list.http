@@ -1,0 +1,56 @@
+### POST request to example server
+POST http://{{host}}:{{port}}/api/playground_api/space/list
+Cookie: i18next=zh-CN; session_key=eyJpZCI6NzU2MjYwNTkzODcwODg0MDQ0OCwiY3JlYXRlZF9hdCI6IjIwMjUtMTAtMTlUMDA6NTM6MjguNDIzODI3MzU0KzA4OjAwIiwiZXhwaXJlc19hdCI6IjIwMjUtMTEtMThUMDA6NTM6MjguNDIzODI3NzE1KzA4OjAwIn1bGTwn5Y3ERLXgE-4qP9YnBXKSqENzSuk-PI0TgW_-lA; max-age=2592000; domain=localhost:8888; path=/; HttpOnly; SameSite
+
+### Response success
+HTTP/1.1 200 OK
+Server: hertz
+Date: Sat, 18 Oct 2025 16:49:02 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 1375
+X-Log-Id: 3289b2bc-a12f-4cb4-a92b-29c99b8da406
+
+{
+  "data": {
+    "bot_space_list": [
+      {
+        "id": "7562458419349684224",
+        "app_ids": null,
+        "name": "Personal Space",
+        "description": "This is your personal space",
+        "icon_url": "http://localhost:9000/opencoze/default_icon/team_default_icon.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20251018%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251018T164902Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=b86eea3361dd2cf41075f17ecb49c72bbc56065f9fa6e64aa72a4060b4b8293e",
+        "space_type": 1,
+        "connectors": null,
+        "hide_operation": false,
+        "role_type": 0,
+        "display_local_plugin": false,
+        "space_role_type": 0
+      }
+    ],
+    "has_personal_space": true,
+    "team_space_num": 0,
+    "max_team_space_num": 0,
+    "recently_used_space_list": [
+      {
+        "id": "7562458419349684224",
+        "app_ids": null,
+        "name": "Personal Space",
+        "description": "This is your personal space",
+        "icon_url": "http://localhost:9000/opencoze/default_icon/team_default_icon.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20251018%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251018T164902Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=b86eea3361dd2cf41075f17ecb49c72bbc56065f9fa6e64aa72a4060b4b8293e",
+        "space_type": 1,
+        "connectors": null,
+        "hide_operation": false,
+        "role_type": 0,
+        "display_local_plugin": false,
+        "space_role_type": 0
+      }
+    ],
+    "total": 1,
+    "has_more": false
+  },
+  "code": 0,
+  "msg": "",
+  "BaseResp": null
+}
+
+###
