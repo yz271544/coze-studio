@@ -23,6 +23,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/coze-dev/coze-studio/backend/api/model/app/developer_api"
 	"github.com/coze-dev/coze-studio/backend/api/model/passport"
@@ -362,6 +363,27 @@ func (u *UserApplicationService) ValidateSession(ctx context.Context, sessionKey
 	}
 
 	return session, nil
+}
+
+func (u *UserApplicationService) SetCacheUserPortalAccessToken(ctx context.Context, portalAccessTokenKey, accessToken string, ttl time.Duration) error {
+	return u.DomainSVC.CacheSet(ctx, portalAccessTokenKey, accessToken, ttl)
+}
+
+func (u *UserApplicationService) GetCachedUserPortalAccessToken(ctx context.Context, portalAccessTokenKey string) (string, error) {
+	return u.DomainSVC.CacheGet(ctx, portalAccessTokenKey)
+}
+
+func (u *UserApplicationService) DeleteCachedUserPortalAccessToken(ctx context.Context, portalAccessTokenKey string) error {
+	return u.DomainSVC.CacheDel(ctx, portalAccessTokenKey)
+}
+
+func (u *UserApplicationService) ExistsCachedUserPortalAccessToken(ctx context.Context, portalAccessTokenKey string) (bool, error) {
+	exist, err := u.DomainSVC.CacheExists(ctx, portalAccessTokenKey)
+	if err != nil {
+		return false, err
+	}
+
+	return exist, nil
 }
 
 func userDo2PassportTo(userDo *entity.User) *passport.User {

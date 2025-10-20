@@ -22,6 +22,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"strings"
@@ -30,7 +31,6 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/protocol"
 	"github.com/coze-dev/coze-studio/backend/api/internal/httputil"
-	"github.com/coze-dev/coze-studio/backend/api/model/base"
 	"github.com/coze-dev/coze-studio/backend/api/model/passport"
 	"github.com/coze-dev/coze-studio/backend/api/model/portal"
 	"github.com/coze-dev/coze-studio/backend/application/user"
@@ -39,6 +39,7 @@ import (
 	"github.com/coze-dev/coze-studio/backend/pkg/errorx"
 	"github.com/coze-dev/coze-studio/backend/pkg/hertzutil/domain"
 	"github.com/coze-dev/coze-studio/backend/pkg/i18n"
+	"github.com/coze-dev/coze-studio/backend/pkg/lang/ternary"
 	"github.com/coze-dev/coze-studio/backend/pkg/logs"
 	"github.com/coze-dev/coze-studio/backend/types/consts"
 	"github.com/coze-dev/coze-studio/backend/types/errno"
@@ -46,16 +47,16 @@ import (
 
 // 门户认证返回的Token结构
 type PortalAccessAuth struct {
-	Code             int32          `json:"code"`
-	Msg              string         `json:"msg"`
-	Data             *base.AnyValue `json:"data"`
-	TokenType        string         `json:"token_type"`
-	AccessToken      string         `json:"access_token"`
-	RefreshToken     string         `json:"refresh_token"`
-	ExpiresIn        int64          `json:"expires_in"`
-	RefreshExpiresIn int64          `json:"refresh_expires_in"`
-	ClientId         string         `json:"client_id"`
-	Scope            *base.AnyValue `json:"scope"`
+	Code             int32   `json:"code"`
+	Msg              string  `json:"msg"`
+	Data             *string `json:"data"`
+	TokenType        string  `json:"token_type"`
+	AccessToken      string  `json:"access_token"`
+	RefreshToken     string  `json:"refresh_token"`
+	ExpiresIn        int64   `json:"expires_in"`
+	RefreshExpiresIn int64   `json:"refresh_expires_in"`
+	ClientId         string  `json:"client_id"`
+	Scope            *string `json:"scope"`
 }
 
 // 门户用户信息结构
@@ -77,18 +78,19 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 	// 解析请求参数
 	var req portal.ExchangeTokenRequest
 	if err := c.BindAndValidate(&req); err != nil {
-		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("reason", err.Error())))
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("msg", err.Error())))
 		return
 	}
 
 	if req.Code == "" {
-		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("reason", "missing code")))
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("msg", "code is empty")))
 		return
 	}
 	// 根据code获取Token
 	portalAccessAuth, err := getTokenByCode(ctx, req.Code)
 	if err != nil {
-		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("reason", fmt.Sprintf("decode response failed: %v", err))))
+		logs.CtxErrorf(ctx, "getTokenByCode failed, err=%v", err)
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", err.Error())))
 		return
 	}
 
@@ -97,12 +99,12 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 	if err != nil {
 		logs.CtxErrorf(ctx, "validatePortalToken failed, err=%v", err)
 		httputil.InternalError(ctx, c,
-			errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", "token validation failed")))
+			errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", "token validation failed, "+err.Error())))
 		return
 	}
 
 	passportReq := passport.PassportWebUniqNameLoginPostRequest{
-		UniqName: userInfo.UserName,
+		UniqName: userInfo.UserInfo.UserName,
 		Password: nil,
 	}
 
@@ -114,14 +116,14 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 	if err != nil {
 		var customErr errorx.StatusError
 		if errors.As(err, &customErr) && customErr.Code() == errno.ErrUserInfoNotExistCode {
-			logs.CtxWarnf(ctx, "not has user info yet, user=%v, prepare to auto register", userInfo.UserName)
+			logs.CtxWarnf(ctx, "not has user info yet, user=%v, prepare to auto register", userInfo.UserInfo.UserName)
 			uniqNameRegReq := passport.NewPassportWebUniqNameRegisterV2PostRequest()
-			uniqNameRegReq.UserUniqueName = userInfo.UserName
-			uniqNameRegReq.Name = &userInfo.NickName
-			uniqNameRegReq.Email = &userInfo.Email
+			uniqNameRegReq.UserUniqueName = userInfo.UserInfo.UserName
+			uniqNameRegReq.Name = &userInfo.UserInfo.NickName
+			uniqNameRegReq.Email = &userInfo.UserInfo.Email
 			passportRegResp, sessionKey, err := user.UserApplicationSVC.PassportWebUniqNameRegisterV2(ctx, string(i18n.LocaleZH), uniqNameRegReq)
 			if err != nil {
-				logs.CtxErrorf(ctx, "auto register user %v failed, err=%v", userInfo.UserName, err)
+				logs.CtxErrorf(ctx, "auto register user %v failed, err=%v", userInfo.UserInfo.UserName, err)
 				httputil.InternalError(ctx, c,
 					errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", "token validation failed")))
 				return
@@ -135,33 +137,16 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 	}
 
 	logs.Infof("[PassportWebUniqNameLoginPost] sessionKey: %s", sessionKey)
+	debugDomain := os.Getenv("COZE_DEBUG_DOMAIN")
+	setDomain := ternary.IFElse(debugDomain != "", debugDomain, domain.GetOriginHost(c))
+
 	// set Cookie
 	c.SetCookie(entity.SessionKey,
 		cozeSessionKey,
 		consts.SessionMaxAgeSecond,
-		"/", domain.GetOriginHost(c),
+		"/", setDomain,
 		protocol.CookieSameSiteDefaultMode,
 		false, true)
-
-	s := c.Cookie(entity.SessionKey)
-	if len(s) == 0 {
-		logs.Errorf("[SessionAuthMW] session id is nil")
-		httputil.InternalError(ctx, c,
-			errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", "missing session_key in cookie")))
-		return
-	}
-	// save to server
-	// sessionID -> sessionData
-	session, err := user.UserApplicationSVC.ValidateSession(ctx, string(s))
-	if err != nil {
-		logs.Errorf("[SessionAuthMW] validate session failed, err: %v", err)
-		httputil.InternalError(ctx, c, err)
-		return
-	}
-
-	if session != nil {
-		ctxcache.Store(ctx, consts.SessionDataKeyInCtx, session)
-	}
 
 	if cozeUserInfo == nil {
 		httputil.InternalError(ctx, c,
@@ -169,13 +154,33 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 		return
 	}
 
+	accessToken := portalAccessAuth.AccessToken
+	if accessToken != "" {
+		// 缓存门户访问令牌与Coze会话的映射关系
+		userAccessTokenKey := fmt.Sprintf("%s%s", consts.PortalAccessTokenPrefix, accessToken)
+		accessTokenToSessionKey := fmt.Sprintf("%s:%s", cozeUserInfo.UserIDStr, cozeSessionKey)
+		logs.Infof(", set portal access token cache, key=%s, value=%s, ttl=%v", userAccessTokenKey, accessTokenToSessionKey, portalAccessAuth.ExpiresIn)
+		err = user.UserApplicationSVC.SetCacheUserPortalAccessToken(ctx, userAccessTokenKey, accessTokenToSessionKey, time.Duration(portalAccessAuth.ExpiresIn)*time.Second)
+		if err != nil {
+			logs.CtxErrorf(ctx, "SetCacheUserPortalAccessToken failed, err=%v", err)
+		}
+
+		// 缓存Coze用户ID与门户访问令牌的映射关系
+		sessionKeyUserIdKey := fmt.Sprintf("%s%d", consts.PortalSessionKeyPrefix, cozeUserInfo.UserIDStr)
+		logs.Infof(", set portal access token cache, key=%s, value=%s, ttl=%v", sessionKeyUserIdKey, accessToken, portalAccessAuth.ExpiresIn)
+		err = user.UserApplicationSVC.SetCacheUserPortalAccessToken(ctx, sessionKeyUserIdKey, accessToken, time.Duration(portalAccessAuth.ExpiresIn)*time.Second)
+		if err != nil {
+			logs.CtxErrorf(ctx, "SetCacheUserPortalAccessToken failed, err=%v", err)
+		}
+	}
+
 	appUserInfo := &portal.AppUserInfo{
 		UserUniqueName: cozeUserInfo.AppUserInfo.UserUniqueName,
 	}
 
 	data := &portal.ExchangeTokenResponse{
-		Code: 200,
-		Msg:  "ok",
+		Code: 0,
+		Msg:  "",
 		Data: &portal.User{
 			UserIDStr:      cozeUserInfo.UserIDStr,
 			Name:           cozeUserInfo.Name,
@@ -199,26 +204,33 @@ func RefreshToken(ctx context.Context, c *app.RequestContext) {
 	// 解析请求参数
 	var req portal.RefreshTokenRequest
 	if err := c.BindAndValidate(&req); err != nil {
-		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("reason", err.Error())))
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("msg", err.Error())))
 		return
 	}
 
 	if req.RefreshToken == "" {
-		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("reason", "missing refresh_token")))
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("msg", "missing refresh_token")))
 		return
 	}
 
+	portalBaseUrl := os.Getenv("PORTAL_BASE_URL")
+	portalTokenPath := os.Getenv("PORTAL_TOKEN_PATH")
+	if portalBaseUrl == "" || portalTokenPath == "" {
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", "portal base url or token path is not configured")))
+	}
 	// 构建请求到门户认证中心的Token刷新接口
-	portalTokenURL := fmt.Sprintf("%s/auth/oauth2/token", os.Getenv("PORTAL_BASE_URL"))
+	portalTokenURL := fmt.Sprintf("%s%s", portalBaseUrl, portalTokenPath)
 
 	httpReq, err := http.NewRequestWithContext(ctx, "POST", portalTokenURL, nil)
 	if err != nil {
-		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("reason", fmt.Sprintf("create refresh request failed: %v", err))))
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", fmt.Sprintf("create refresh request failed: %v", err))))
 		return
 	}
 
-	clientAuth := fmt.Sprintf("%s:%s", os.Getenv("PORTAL_CLIENT_ID"), os.Getenv("PORTAL_CLIENT_ID"))
-	httpReq.Header.Add("Authorization", "Basic "+base64.StdEncoding.EncodeToString([]byte(clientAuth)))
+	clientAuth := fmt.Sprintf("%s:%s", os.Getenv("PORTAL_CLIENT_ID"), os.Getenv("PORTAL_CLIENT_SECRET"))
+	clientInfo := base64.StdEncoding.EncodeToString([]byte(clientAuth))
+	logs.CtxInfof(ctx, "ClientInfo: %s", clientInfo)
+	httpReq.Header.Add("Authorization", "Basic "+clientInfo)
 
 	// 添加刷新令牌参数
 	q := httpReq.URL.Query()
@@ -230,25 +242,25 @@ func RefreshToken(ctx context.Context, c *app.RequestContext) {
 	client := &http.Client{Timeout: 10 * time.Second}
 	resp, err := client.Do(httpReq)
 	if err != nil {
-		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("reason", fmt.Sprintf("request portal token refresh failed: %v", err))))
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", fmt.Sprintf("request portal token refresh failed: %v", err))))
 		return
 	}
 	defer resp.Body.Close()
 
 	// 解析响应
 	if resp.StatusCode != http.StatusOK {
-		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("reason", fmt.Sprintf("portal returned status: %d", resp.StatusCode))))
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", fmt.Sprintf("portal returned status: %d", resp.StatusCode))))
 		return
 	}
 
 	var result PortalAccessAuth
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("reason", fmt.Sprintf("decode refresh response failed: %v", err))))
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", fmt.Sprintf("decode refresh response failed: %v", err))))
 		return
 	}
 
 	if result.Code != 200 {
-		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("reason", fmt.Sprintf("portal error: %s", result.Msg))))
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", fmt.Sprintf("portal error: %s", result.Msg))))
 		return
 	}
 
@@ -289,12 +301,17 @@ func GetUserInfo(ctx context.Context, c *app.RequestContext) {
 		return
 	}
 
+	portalBaseUrl := os.Getenv("PORTAL_BASE_URL")
+	portalUserInfoPath := os.Getenv("PORTAL_USERINFO_PATH")
+	if portalBaseUrl == "" || portalUserInfoPath == "" {
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", "portal base url or userinfo path is not configured")))
+	}
 	// 构建请求到门户认证中心的用户信息接口
-	portalUserInfoURL := fmt.Sprintf("%s/auth/oauth2/userinfo", os.Getenv("PORTAL_BASE_URL"))
+	portalUserInfoURL := fmt.Sprintf("%s%s", portalBaseUrl, portalUserInfoPath)
 
 	httpReq, err := http.NewRequestWithContext(ctx, "GET", portalUserInfoURL, nil)
 	if err != nil {
-		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("reason", fmt.Sprintf("create request failed: %v", err))))
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", fmt.Sprintf("create request failed: %v", err))))
 		return
 	}
 
@@ -307,14 +324,14 @@ func GetUserInfo(ctx context.Context, c *app.RequestContext) {
 	client := &http.Client{Timeout: 10 * time.Second}
 	resp, err := client.Do(httpReq)
 	if err != nil {
-		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("reason", fmt.Sprintf("request portal userinfo failed: %v", err))))
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", fmt.Sprintf("request portal userinfo failed: %v", err))))
 		return
 	}
 	defer resp.Body.Close()
 
 	// 解析响应
 	if resp.StatusCode != http.StatusOK {
-		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("reason", fmt.Sprintf("portal returned status: %d", resp.StatusCode))))
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", fmt.Sprintf("portal returned status: %d", resp.StatusCode))))
 		return
 	}
 
@@ -325,12 +342,12 @@ func GetUserInfo(ctx context.Context, c *app.RequestContext) {
 		Data PortalUserInfoWithMenus `json:"data"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("reason", fmt.Sprintf("decode response failed: %v", err))))
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", fmt.Sprintf("decode response failed: %v", err))))
 		return
 	}
 
 	if result.Code != 200 {
-		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("reason", fmt.Sprintf("portal error: %s", result.Msg))))
+		httputil.InternalError(ctx, c, errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", fmt.Sprintf("portal error: %s", result.Msg))))
 		return
 	}
 
@@ -367,14 +384,25 @@ func parseBearerToken(authHeader string) string {
 // 根据code获取Token
 func getTokenByCode(ctx context.Context, code string) (*PortalAccessAuth, error) {
 	// 构建请求到门户认证中心的Token接口
-	portalTokenURL := fmt.Sprintf("%s/auth/oauth2/token", os.Getenv("PORTAL_BASE_URL")) // 替换为实际的门户地址
+	portalBaseUrl := os.Getenv("PORTAL_BASE_URL")
+	portalTokenPath := os.Getenv("PORTAL_TOKEN_PATH")
+	if portalBaseUrl == "" || portalTokenPath == "" {
+		return nil, fmt.Errorf("portal base url or token path is not configured")
+	}
+	portalTokenURL := fmt.Sprintf("%s%s", portalBaseUrl, portalTokenPath)
 
 	req, err := http.NewRequestWithContext(ctx, "POST", portalTokenURL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("create request failed: %w", err)
 	}
-	clientAuth := fmt.Sprintf("%s:%s", os.Getenv("PORTAL_CLIENT_ID"), os.Getenv("PORTAL_CLIENT_ID"))
-	req.Header.Add("Authorization", base64.StdEncoding.EncodeToString([]byte(clientAuth)))
+	portalClientId := os.Getenv("PORTAL_CLIENT_ID")
+	portalClientSecret := os.Getenv("PORTAL_CLIENT_SECRET")
+	logs.CtxDebugf(ctx, "get portal token url: %s, portal_client_id: %s, portal_client_secret: %s", portalTokenURL, portalClientId, portalClientSecret)
+	clientAuth := fmt.Sprintf("%s:%s", portalClientId, portalClientSecret)
+	logs.CtxDebugf(ctx, "get portal clientAuth: %s", clientAuth)
+	clientInfo := base64.StdEncoding.EncodeToString([]byte(clientAuth))
+	logs.CtxDebugf(ctx, "ClientInfo: %s", clientInfo)
+	req.Header.Add("Authorization", "Basic "+clientInfo)
 	// 添加必要的查询参数
 	q := req.URL.Query()
 	q.Add("grant_type", "authorization_code")
@@ -385,14 +413,21 @@ func getTokenByCode(ctx context.Context, code string) (*PortalAccessAuth, error)
 	client := &http.Client{}
 	resp, err := client.Do(req)
 	if err != nil {
+		logs.CtxErrorf(ctx, "request portal token failed:, err=%v", err)
 		return nil, fmt.Errorf("request portal token failed: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func(Body io.ReadCloser) {
+		err := Body.Close()
+		if err != nil {
+			logs.CtxErrorf(ctx, "close response body failed:, err=%v", err)
+		}
+	}(resp.Body)
 
 	// 解析响应
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("portal returned status: %d", resp.StatusCode)
 	}
+	logs.CtxDebugf(ctx, "request portal token success, status code=%v", resp.StatusCode)
 
 	// 这里需要根据门户实际返回的JSON结构进行解析
 	var result PortalAccessAuth
@@ -405,13 +440,20 @@ func getTokenByCode(ctx context.Context, code string) (*PortalAccessAuth, error)
 		return nil, fmt.Errorf("portal error: %s", result.Msg)
 	}
 
+	logs.CtxDebugf(ctx, "request portal accessToken: %v", result.AccessToken)
+
 	return &result, nil
 }
 
 // 验证门户token并获取用户信息
-func validatePortalToken(ctx context.Context, accessToken string) (*PortalUserInfo, error) {
+func validatePortalToken(ctx context.Context, accessToken string) (*PortalUserInfoWithMenus, error) {
 	// 构建请求到门户认证中心的用户信息接口
-	portalUserInfoURL := fmt.Sprintf("%s/auth/oauth2/userinfo", os.Getenv("PORTAL_BASE_URL")) // 替换为实际的门户地址
+	portalBaseUrl := os.Getenv("PORTAL_BASE_URL")
+	portalUserInfoPath := os.Getenv("PORTAL_USERINFO_PATH")
+	if portalBaseUrl == "" || portalUserInfoPath == "" {
+		return nil, fmt.Errorf("portal base url or userinfo path is not configured")
+	}
+	portalUserInfoURL := fmt.Sprintf("%s%s", portalBaseUrl, portalUserInfoPath) // 替换为实际的门户地址
 
 	req, err := http.NewRequestWithContext(ctx, "GET", portalUserInfoURL, nil)
 	if err != nil {
@@ -422,14 +464,19 @@ func validatePortalToken(ctx context.Context, accessToken string) (*PortalUserIn
 	q := req.URL.Query()
 	q.Add("access_token", accessToken)
 	req.URL.RawQuery = q.Encode()
-
+	logs.CtxDebugf(ctx, "get portal userinfo: %s, accessToken: %s", portalUserInfoURL, accessToken)
 	// 发送请求
 	client := &http.Client{}
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("request portal userinfo failed: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func(Body io.ReadCloser) {
+		err := Body.Close()
+		if err != nil {
+
+		}
+	}(resp.Body)
 
 	// 解析响应
 	if resp.StatusCode != http.StatusOK {
@@ -438,9 +485,9 @@ func validatePortalToken(ctx context.Context, accessToken string) (*PortalUserIn
 
 	// 这里需要根据门户实际返回的JSON结构进行解析
 	var result struct {
-		Code int            `json:"code"`
-		Msg  string         `json:"msg"`
-		Data PortalUserInfo `json:"data"`
+		Code int                     `json:"code"`
+		Msg  string                  `json:"msg"`
+		Data PortalUserInfoWithMenus `json:"data"`
 	}
 
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
@@ -452,4 +499,72 @@ func validatePortalToken(ctx context.Context, accessToken string) (*PortalUserIn
 	}
 
 	return &result.Data, nil
+}
+
+// Logout from portal oauth2
+// @router /api/oauth2/logout [GET]
+func Logout(ctx context.Context, c *app.RequestContext) {
+	var err error
+	var req portal.PortalLogoutRequest
+	err = c.BindAndValidate(&req)
+	if err != nil {
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+
+	// logout portal
+	userAccessTokenKey := fmt.Sprintf("%s%s", consts.PortalAccessTokenPrefix, req.AccessToken)
+	logs.Infof("logout portal, accessTokenKey=%s", userAccessTokenKey)
+	accessTokenToSessionKey, err := user.UserApplicationSVC.GetCachedUserPortalAccessToken(ctx, userAccessTokenKey)
+	if err != nil {
+		logs.CtxErrorf(ctx, "GetCachedUserPortalAccessToken failed, err=%v", err)
+	}
+
+	if accessTokenToSessionKey != "" {
+		accessTokenToSessionKeySplitArr := strings.Split(accessTokenToSessionKey, ":")
+		if len(accessTokenToSessionKeySplitArr) == 2 {
+			userId := accessTokenToSessionKeySplitArr[0]
+			cozeSessionKey := accessTokenToSessionKeySplitArr[1]
+			logs.Infof("logout portal, userId=%s, cozeSessionKey=%s", userId, cozeSessionKey)
+			portalLogoutGet(ctx, req.AccessToken)
+			// delete cache
+			err = user.UserApplicationSVC.DeleteCachedUserPortalAccessToken(ctx, userAccessTokenKey)
+			if err != nil {
+				logs.CtxErrorf(ctx, "DeleteCacheUserPortalAccessToken failed, err=%v", err)
+			}
+
+			// Validate the session and put it into context for logout
+			session, exist, err := user.UserApplicationSVC.DomainSVC.ValidateSession(ctx, cozeSessionKey)
+			if err != nil {
+				logs.CtxErrorf(ctx, "ValidateSession failed, err=%v", err)
+				internalServerErrorResponse(ctx, c, err)
+				return
+			}
+
+			if !exist {
+				logs.CtxWarnf(ctx, "Session not exist for key: %s", cozeSessionKey)
+				httputil.InternalError(ctx, c,
+					errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", fmt.Sprintf("%s: %s", "Session not exist, for access_token", userAccessTokenKey))))
+			} else {
+				// Put session into context so PassportWebLogoutGet can access it
+				logs.Debugf("Put session into context, userId: %d, locale: %s, create_at: %v, expire_at: %v", session.UserID, session.Locale, session.CreatedAt, session.ExpiresAt)
+				ctxcache.Store(ctx, consts.SessionDataKeyInCtx, session)
+			}
+		}
+	}
+
+	// logout coze session
+	logoutReq := new(passport.PassportWebLogoutGetRequest)
+	logoutResp, err := user.UserApplicationSVC.PassportWebLogoutGet(ctx, logoutReq)
+	if err != nil {
+		internalServerErrorResponse(ctx, c, err)
+		return
+	}
+
+	resp := new(portal.PortalLogoutResponse)
+	resp.Code = logoutResp.Code
+	resp.Msg = logoutResp.Msg
+	resp.RedirectURL = logoutResp.RedirectURL
+
+	c.JSON(http.StatusOK, resp)
 }

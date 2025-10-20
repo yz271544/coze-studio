@@ -1,0 +1,4 @@
+### GET auth2 logout
+GET http://{{host}}:{{port}}/sxzs-portal/auth/oauth2/oauth2Logout?access_token={{access_token}}
+
+###

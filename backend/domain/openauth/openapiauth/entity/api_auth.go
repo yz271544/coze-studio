@@ -17,16 +17,15 @@
 package entity
 
 type ApiKey struct {
-	ID           int64  `json:"id"`
-	Name         string `json:"name"`
-	ApiKey       string `json:"api_key"`
-	OriginApiKey string `json:"origin_api_key"`
-	ConnectorID  int64  `json:"connector"`
-	UserID       int64  `json:"user_id"`
-	LastUsedAt   int64  `json:"last_used_at"`
-	ExpiredAt    int64  `json:"expired_at"`
-	CreatedAt    int64  `json:"created_at"`
-	UpdatedAt    int64  `json:"updated_at"`
+	ID          int64  `json:"id"`
+	Name        string `json:"name"`
+	ApiKey      string `json:"api_key"`
+	ConnectorID int64  `json:"connector"`
+	UserID      int64  `json:"user_id"`
+	LastUsedAt  int64  `json:"last_used_at"`
+	ExpiredAt   int64  `json:"expired_at"`
+	CreatedAt   int64  `json:"created_at"`
+	UpdatedAt   int64  `json:"updated_at"`
 }
 
 type CreateApiKey struct {

@@ -1,0 +1,153 @@
+### POST get_type_list
+POST http://{{host}}:{{port}}/api/bot/get_type_list
+Cookie: i18next=zh-CN; session_key=eyJpZCI6NzU2MjYwNTkzODcwODg0MDQ0OCwiY3JlYXRlZF9hdCI6IjIwMjUtMTAtMTlUMDA6NTM6MjguNDIzODI3MzU0KzA4OjAwIiwiZXhwaXJlc19hdCI6IjIwMjUtMTEtMThUMDA6NTM6MjguNDIzODI3NzE1KzA4OjAwIn1bGTwn5Y3ERLXgE-4qP9YnBXKSqENzSuk-PI0TgW_-lA; max-age=2592000; domain=localhost:8888; path=/; HttpOnly; SameSite
+
+### Response success
+HTTP/1.1 200 OK
+Server: hertz
+Date: Sat, 18 Oct 2025 16:51:02 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 3169
+X-Log-Id: 2d54c2e1-e978-48f8-94a9-12695f2c6b9a
+
+{
+  "code": 0,
+  "msg": "success",
+  "data": {
+    "model_list": [
+      {
+        "name": "Doubao-Seed-1.6",
+        "model_type": 61010,
+        "model_class": 2,
+        "model_icon": "http://localhost:9000/opencoze/default_icon/doubao_v2.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20251018%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251018T165102Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=d2336460f767abeab964769b992dfcfa329fe7247049b2ff8e4dd0fa679da971",
+        "model_input_price": 0,
+        "model_output_price": 0,
+        "model_quota": {
+          "token_limit": 256000,
+          "token_resp": 32000,
+          "token_system": 0,
+          "token_user_in": 0,
+          "token_tools_in": 0,
+          "token_tools_out": 0,
+          "token_data": 0,
+          "token_history": 0,
+          "token_cut_switch": false,
+          "price_in": 0,
+          "price_out": 0
+        },
+        "model_name": "Doubao-Seed-1.6",
+        "model_class_name": "SEED",
+        "is_offline": false,
+        "model_params": [
+          {
+            "name": "temperature",
+            "label": "生成随机性",
+            "desc": "- **temperature**: 调高温度会使得模型的输出更多样性和创新性，反之，降低温度会使输出内容更加遵循指令要求但减少多样性。建议不要与“Top p”同时调整。",
+            "type": 1,
+            "min": "0",
+            "max": "1",
+            "precision": 1,
+            "default_val": {
+              "default_val": "1.0",
+              "creative": "1",
+              "balance": "0.8",
+              "precise": "0.3"
+            },
+            "options": [],
+            "param_class": {
+              "class_id": 1,
+              "label": "生成多样性"
+            }
+          },
+          {
+            "name": "max_tokens",
+            "label": "最大回复长度",
+            "desc": "控制模型输出的Tokens 长度上限。通常 100 Tokens 约等于 150 个中文汉字。",
+            "type": 2,
+            "min": "1",
+            "max": "4096",
+            "precision": 0,
+            "default_val": {
+              "default_val": "4096"
+            },
+            "options": [],
+            "param_class": {
+              "class_id": 1,
+              "label": "输入及输出设置"
+            }
+          },
+          {
+            "name": "top_p",
+            "label": "Top P",
+            "desc": "- **Top p 为累计概率**: 模型在生成输出时会从概率最高的词汇开始选择，直到这些词汇的总概率累积达到Top p 值。这样可以限制模型只选择这些高概率的词汇，从而控制输出内容的多样性。建议不要与“生成随机性”同时调整。",
+            "type": 1,
+            "min": "0",
+            "max": "1",
+            "precision": 2,
+            "default_val": {
+              "default_val": "0.7"
+            },
+            "options": [],
+            "param_class": {
+              "class_id": 1,
+              "label": "生成多样性"
+            }
+          },
+          {
+            "name": "response_format",
+            "label": "输出格式",
+            "desc": "- **JSON**: 将引导模型使用JSON格式输出",
+            "type": 2,
+            "min": "",
+            "max": "",
+            "precision": 0,
+            "default_val": {
+              "default_val": "0"
+            },
+            "options": [
+              {
+                "label": "Text",
+                "value": "0"
+              },
+              {
+                "label": "JSON",
+                "value": "1"
+              }
+            ],
+            "param_class": {
+              "class_id": 2,
+              "label": "输入及输出设置"
+            }
+          }
+        ],
+        "model_desc": [
+          {
+            "group_name": "Description",
+            "desc": [
+              "全新多模态深度思考模型，同时支持 thinking、non-thinking、auto三种思考模式。其中 non-thinking 模型对比 doubao-1.5-pro-32k-250115 模型大幅提升。"
+            ]
+          }
+        ],
+        "model_brief_desc": "全新多模态深度思考模型，同时支持 thinking、non-thinking、auto三种思考模式。其中 non-thinking 模型对比 doubao-1.5-pro-32k-250115 模型大幅提升。",
+        "model_series": {
+          "series_name": "热门模型",
+          "icon_url": "",
+          "model_vendor": ""
+        },
+        "model_status_details": null,
+        "model_ability": {
+          "cot_display": true,
+          "function_call": true,
+          "image_understanding": true,
+          "video_understanding": true,
+          "audio_understanding": false,
+          "support_multi_modal": true,
+          "prefill_resp": false
+        }
+      }
+    ],
+    "voice_list": null,
+    "raw_model_list": null
+  }
+}
+###

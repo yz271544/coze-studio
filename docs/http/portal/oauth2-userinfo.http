@@ -1,8 +1,31 @@
 ### GET /auth/oauth2/userinfo
-GET http://{{host}}:{{port}}/sxzs-portal/auth/oauth2/userinfo?access_token=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIxZGM0YzYxNy1lY2E3LTRhYjItYmYzMy1hY2I0YjYyYzYyM2EiLCJzdWIiOiIxIiwic2NvcGUiOlsicmVhZCJdLCJhdXRob3JpdGllcyI6WyJST0xFX1VTRVIiXSwiaXNzIjoiaHR0cDovL3N4enMtcG9ydGFsIiwiZXhwIjoxOTAxMjA5MjAwLCJpYXQiOjE5MDEyMDU2MDB9.W6Hk7gk3bFq8v1Hh5rX0K4uP1uX1fQ
+GET http://{{host}}:{{port}}/sxzs-portal/auth/oauth2/userInfo?access_token=qahOftC0qa8Kjk5Nm3AgxjYaC8yMw9gO1Gq6JjjCU9FU2ZvwdhmzFyg2tDlM
 Content-Type: application/json
 
-### Response
+### Response success
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Fri, 17 Oct 2025 11:45:11 GMT
+Content-Type: application/json;charset=utf-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+
+{
+  "code": 200,
+  "msg": "OAuth-Server 认证中心获取用户信息成功",
+  "data": {
+    "userInfo": {
+      "userId": "1",
+      "userName": "admin",
+      "nickName": "疯狂的狮子Li",
+      "email": "crazyLionLi@163.com",
+      "phonenumber": null
+    },
+    "appMenuIdList": []
+  }
+}
+
+### Response failed
 HTTP/1.1 200 OK
 Server: nginx/1.27.5
 Date: Thu, 16 Oct 2025 01:36:52 GMT

@@ -22,21 +22,20 @@ import (
 	"context"
 	"fmt"
 	"github.com/apache/thrift/lib/go/thrift"
-	"github.com/coze-dev/coze-studio/backend/api/model/base"
 )
 
 // 门户认证返回的Token结构
 type PortalAccessAuth struct {
-	Code             int32          `thrift:"code,1" form:"code" json:"code" query:"code"`
-	Msg              string         `thrift:"msg,2" form:"msg" json:"msg" query:"msg"`
-	Data             *base.AnyValue `thrift:"data,3" form:"data" json:"data" query:"data"`
-	TokenType        string         `thrift:"token_type,4" form:"token_type" json:"token_type" query:"token_type"`
-	AccessToken      string         `thrift:"access_token,5" form:"access_token" json:"access_token" query:"access_token"`
-	RefreshToken     string         `thrift:"refresh_token,6" form:"refresh_token" json:"refresh_token" query:"refresh_token"`
-	ExpiresIn        int64          `thrift:"expires_in,7" form:"expires_in" json:"expires_in" query:"expires_in"`
-	RefreshExpiresIn int64          `thrift:"refresh_expires_in,8" form:"refresh_expires_in" json:"refresh_expires_in" query:"refresh_expires_in"`
-	ClientID         string         `thrift:"client_id,9" form:"client_id" json:"client_id" query:"client_id"`
-	Scope            *base.AnyValue `thrift:"scope,10" form:"scope" json:"scope" query:"scope"`
+	Code             int32   `thrift:"code,1" form:"code" json:"code" query:"code"`
+	Msg              string  `thrift:"msg,2" form:"msg" json:"msg" query:"msg"`
+	Data             *string `thrift:"data,3,optional" form:"data" json:"data,omitempty" query:"data"`
+	TokenType        string  `thrift:"token_type,4" form:"token_type" json:"token_type" query:"token_type"`
+	AccessToken      string  `thrift:"access_token,5" form:"access_token" json:"access_token" query:"access_token"`
+	RefreshToken     string  `thrift:"refresh_token,6" form:"refresh_token" json:"refresh_token" query:"refresh_token"`
+	ExpiresIn        int64   `thrift:"expires_in,7" form:"expires_in" json:"expires_in" query:"expires_in"`
+	RefreshExpiresIn int64   `thrift:"refresh_expires_in,8" form:"refresh_expires_in" json:"refresh_expires_in" query:"refresh_expires_in"`
+	ClientID         string  `thrift:"client_id,9" form:"client_id" json:"client_id" query:"client_id"`
+	Scope            *string `thrift:"scope,10,optional" form:"scope" json:"scope,omitempty" query:"scope"`
 }
 
 func NewPortalAccessAuth() *PortalAccessAuth {
@@ -54,13 +53,13 @@ func (p *PortalAccessAuth) GetMsg() (v string) {
 	return p.Msg
 }
 
-var PortalAccessAuth_Data_DEFAULT *base.AnyValue
+var PortalAccessAuth_Data_DEFAULT string
 
-func (p *PortalAccessAuth) GetData() (v *base.AnyValue) {
+func (p *PortalAccessAuth) GetData() (v string) {
 	if !p.IsSetData() {
 		return PortalAccessAuth_Data_DEFAULT
 	}
-	return p.Data
+	return *p.Data
 }
 
 func (p *PortalAccessAuth) GetTokenType() (v string) {
@@ -87,13 +86,13 @@ func (p *PortalAccessAuth) GetClientID() (v string) {
 	return p.ClientID
 }
 
-var PortalAccessAuth_Scope_DEFAULT *base.AnyValue
+var PortalAccessAuth_Scope_DEFAULT string
 
-func (p *PortalAccessAuth) GetScope() (v *base.AnyValue) {
+func (p *PortalAccessAuth) GetScope() (v string) {
 	if !p.IsSetScope() {
 		return PortalAccessAuth_Scope_DEFAULT
 	}
-	return p.Scope
+	return *p.Scope
 }
 
 var fieldIDToName_PortalAccessAuth = map[int16]string{
@@ -152,7 +151,7 @@ func (p *PortalAccessAuth) Read(iprot thrift.TProtocol) (err error) {
 				goto SkipFieldError
 			}
 		case 3:
-			if fieldTypeId == thrift.STRUCT {
+			if fieldTypeId == thrift.STRING {
 				if err = p.ReadField3(iprot); err != nil {
 					goto ReadFieldError
 				}
@@ -208,7 +207,7 @@ func (p *PortalAccessAuth) Read(iprot thrift.TProtocol) (err error) {
 				goto SkipFieldError
 			}
 		case 10:
-			if fieldTypeId == thrift.STRUCT {
+			if fieldTypeId == thrift.STRING {
 				if err = p.ReadField10(iprot); err != nil {
 					goto ReadFieldError
 				}
@@ -267,9 +266,12 @@ func (p *PortalAccessAuth) ReadField2(iprot thrift.TProtocol) error {
 	return nil
 }
 func (p *PortalAccessAuth) ReadField3(iprot thrift.TProtocol) error {
-	_field := base.NewAnyValue()
-	if err := _field.Read(iprot); err != nil {
+
+	var _field *string
+	if v, err := iprot.ReadString(); err != nil {
 		return err
+	} else {
+		_field = &v
 	}
 	p.Data = _field
 	return nil
@@ -341,9 +343,12 @@ func (p *PortalAccessAuth) ReadField9(iprot thrift.TProtocol) error {
 	return nil
 }
 func (p *PortalAccessAuth) ReadField10(iprot thrift.TProtocol) error {
-	_field := base.NewAnyValue()
-	if err := _field.Read(iprot); err != nil {
+
+	var _field *string
+	if v, err := iprot.ReadString(); err != nil {
 		return err
+	} else {
+		_field = &v
 	}
 	p.Scope = _field
 	return nil
@@ -446,14 +451,16 @@ WriteFieldEndError:
 	return thrift.PrependError(fmt.Sprintf("%T write field 2 end error: ", p), err)
 }
 func (p *PortalAccessAuth) writeField3(oprot thrift.TProtocol) (err error) {
-	if err = oprot.WriteFieldBegin("data", thrift.STRUCT, 3); err != nil {
-		goto WriteFieldBeginError
-	}
-	if err := p.Data.Write(oprot); err != nil {
-		return err
-	}
-	if err = oprot.WriteFieldEnd(); err != nil {
-		goto WriteFieldEndError
+	if p.IsSetData() {
+		if err = oprot.WriteFieldBegin("data", thrift.STRING, 3); err != nil {
+			goto WriteFieldBeginError
+		}
+		if err := oprot.WriteString(*p.Data); err != nil {
+			return err
+		}
+		if err = oprot.WriteFieldEnd(); err != nil {
+			goto WriteFieldEndError
+		}
 	}
 	return nil
 WriteFieldBeginError:
@@ -558,14 +565,16 @@ WriteFieldEndError:
 	return thrift.PrependError(fmt.Sprintf("%T write field 9 end error: ", p), err)
 }
 func (p *PortalAccessAuth) writeField10(oprot thrift.TProtocol) (err error) {
-	if err = oprot.WriteFieldBegin("scope", thrift.STRUCT, 10); err != nil {
-		goto WriteFieldBeginError
-	}
-	if err := p.Scope.Write(oprot); err != nil {
-		return err
-	}
-	if err = oprot.WriteFieldEnd(); err != nil {
-		goto WriteFieldEndError
+	if p.IsSetScope() {
+		if err = oprot.WriteFieldBegin("scope", thrift.STRING, 10); err != nil {
+			goto WriteFieldBeginError
+		}
+		if err := oprot.WriteString(*p.Scope); err != nil {
+			return err
+		}
+		if err = oprot.WriteFieldEnd(); err != nil {
+			goto WriteFieldEndError
+		}
 	}
 	return nil
 WriteFieldBeginError:
@@ -1866,6 +1875,376 @@ func (p *GetUserInfoResponse) String() string {
 
 }
 
+// portal oauth2 logout request
+type PortalLogoutRequest struct {
+	AccessToken string `thrift:"access_token,1" form:"access_token" json:"access_token" query:"access_token"`
+}
+
+func NewPortalLogoutRequest() *PortalLogoutRequest {
+	return &PortalLogoutRequest{}
+}
+
+func (p *PortalLogoutRequest) InitDefault() {
+}
+
+func (p *PortalLogoutRequest) GetAccessToken() (v string) {
+	return p.AccessToken
+}
+
+var fieldIDToName_PortalLogoutRequest = map[int16]string{
+	1: "access_token",
+}
+
+func (p *PortalLogoutRequest) Read(iprot thrift.TProtocol) (err error) {
+	var fieldTypeId thrift.TType
+	var fieldId int16
+
+	if _, err = iprot.ReadStructBegin(); err != nil {
+		goto ReadStructBeginError
+	}
+
+	for {
+		_, fieldTypeId, fieldId, err = iprot.ReadFieldBegin()
+		if err != nil {
+			goto ReadFieldBeginError
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRING {
+				if err = p.ReadField1(iprot); err != nil {
+					goto ReadFieldError
+				}
+			} else if err = iprot.Skip(fieldTypeId); err != nil {
+				goto SkipFieldError
+			}
+		default:
+			if err = iprot.Skip(fieldTypeId); err != nil {
+				goto SkipFieldError
+			}
+		}
+		if err = iprot.ReadFieldEnd(); err != nil {
+			goto ReadFieldEndError
+		}
+	}
+	if err = iprot.ReadStructEnd(); err != nil {
+		goto ReadStructEndError
+	}
+
+	return nil
+ReadStructBeginError:
+	return thrift.PrependError(fmt.Sprintf("%T read struct begin error: ", p), err)
+ReadFieldBeginError:
+	return thrift.PrependError(fmt.Sprintf("%T read field %d begin error: ", p, fieldId), err)
+ReadFieldError:
+	return thrift.PrependError(fmt.Sprintf("%T read field %d '%s' error: ", p, fieldId, fieldIDToName_PortalLogoutRequest[fieldId]), err)
+SkipFieldError:
+	return thrift.PrependError(fmt.Sprintf("%T field %d skip type %d error: ", p, fieldId, fieldTypeId), err)
+
+ReadFieldEndError:
+	return thrift.PrependError(fmt.Sprintf("%T read field end error", p), err)
+ReadStructEndError:
+	return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+}
+
+func (p *PortalLogoutRequest) ReadField1(iprot thrift.TProtocol) error {
+
+	var _field string
+	if v, err := iprot.ReadString(); err != nil {
+		return err
+	} else {
+		_field = v
+	}
+	p.AccessToken = _field
+	return nil
+}
+
+func (p *PortalLogoutRequest) Write(oprot thrift.TProtocol) (err error) {
+	var fieldId int16
+	if err = oprot.WriteStructBegin("PortalLogoutRequest"); err != nil {
+		goto WriteStructBeginError
+	}
+	if p != nil {
+		if err = p.writeField1(oprot); err != nil {
+			fieldId = 1
+			goto WriteFieldError
+		}
+	}
+	if err = oprot.WriteFieldStop(); err != nil {
+		goto WriteFieldStopError
+	}
+	if err = oprot.WriteStructEnd(); err != nil {
+		goto WriteStructEndError
+	}
+	return nil
+WriteStructBeginError:
+	return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+WriteFieldError:
+	return thrift.PrependError(fmt.Sprintf("%T write field %d error: ", p, fieldId), err)
+WriteFieldStopError:
+	return thrift.PrependError(fmt.Sprintf("%T write field stop error: ", p), err)
+WriteStructEndError:
+	return thrift.PrependError(fmt.Sprintf("%T write struct end error: ", p), err)
+}
+
+func (p *PortalLogoutRequest) writeField1(oprot thrift.TProtocol) (err error) {
+	if err = oprot.WriteFieldBegin("access_token", thrift.STRING, 1); err != nil {
+		goto WriteFieldBeginError
+	}
+	if err := oprot.WriteString(p.AccessToken); err != nil {
+		return err
+	}
+	if err = oprot.WriteFieldEnd(); err != nil {
+		goto WriteFieldEndError
+	}
+	return nil
+WriteFieldBeginError:
+	return thrift.PrependError(fmt.Sprintf("%T write field 1 begin error: ", p), err)
+WriteFieldEndError:
+	return thrift.PrependError(fmt.Sprintf("%T write field 1 end error: ", p), err)
+}
+
+func (p *PortalLogoutRequest) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("PortalLogoutRequest(%+v)", *p)
+
+}
+
+// portal oauth2 logout response
+type PortalLogoutResponse struct {
+	Code        int32  `thrift:"code,1" form:"code" json:"code" query:"code"`
+	Msg         string `thrift:"msg,2" form:"msg" json:"msg" query:"msg"`
+	RedirectURL string `thrift:"redirect_url,3" form:"redirect_url" json:"redirect_url" query:"redirect_url"`
+}
+
+func NewPortalLogoutResponse() *PortalLogoutResponse {
+	return &PortalLogoutResponse{}
+}
+
+func (p *PortalLogoutResponse) InitDefault() {
+}
+
+func (p *PortalLogoutResponse) GetCode() (v int32) {
+	return p.Code
+}
+
+func (p *PortalLogoutResponse) GetMsg() (v string) {
+	return p.Msg
+}
+
+func (p *PortalLogoutResponse) GetRedirectURL() (v string) {
+	return p.RedirectURL
+}
+
+var fieldIDToName_PortalLogoutResponse = map[int16]string{
+	1: "code",
+	2: "msg",
+	3: "redirect_url",
+}
+
+func (p *PortalLogoutResponse) Read(iprot thrift.TProtocol) (err error) {
+	var fieldTypeId thrift.TType
+	var fieldId int16
+
+	if _, err = iprot.ReadStructBegin(); err != nil {
+		goto ReadStructBeginError
+	}
+
+	for {
+		_, fieldTypeId, fieldId, err = iprot.ReadFieldBegin()
+		if err != nil {
+			goto ReadFieldBeginError
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.I32 {
+				if err = p.ReadField1(iprot); err != nil {
+					goto ReadFieldError
+				}
+			} else if err = iprot.Skip(fieldTypeId); err != nil {
+				goto SkipFieldError
+			}
+		case 2:
+			if fieldTypeId == thrift.STRING {
+				if err = p.ReadField2(iprot); err != nil {
+					goto ReadFieldError
+				}
+			} else if err = iprot.Skip(fieldTypeId); err != nil {
+				goto SkipFieldError
+			}
+		case 3:
+			if fieldTypeId == thrift.STRING {
+				if err = p.ReadField3(iprot); err != nil {
+					goto ReadFieldError
+				}
+			} else if err = iprot.Skip(fieldTypeId); err != nil {
+				goto SkipFieldError
+			}
+		default:
+			if err = iprot.Skip(fieldTypeId); err != nil {
+				goto SkipFieldError
+			}
+		}
+		if err = iprot.ReadFieldEnd(); err != nil {
+			goto ReadFieldEndError
+		}
+	}
+	if err = iprot.ReadStructEnd(); err != nil {
+		goto ReadStructEndError
+	}
+
+	return nil
+ReadStructBeginError:
+	return thrift.PrependError(fmt.Sprintf("%T read struct begin error: ", p), err)
+ReadFieldBeginError:
+	return thrift.PrependError(fmt.Sprintf("%T read field %d begin error: ", p, fieldId), err)
+ReadFieldError:
+	return thrift.PrependError(fmt.Sprintf("%T read field %d '%s' error: ", p, fieldId, fieldIDToName_PortalLogoutResponse[fieldId]), err)
+SkipFieldError:
+	return thrift.PrependError(fmt.Sprintf("%T field %d skip type %d error: ", p, fieldId, fieldTypeId), err)
+
+ReadFieldEndError:
+	return thrift.PrependError(fmt.Sprintf("%T read field end error", p), err)
+ReadStructEndError:
+	return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+}
+
+func (p *PortalLogoutResponse) ReadField1(iprot thrift.TProtocol) error {
+
+	var _field int32
+	if v, err := iprot.ReadI32(); err != nil {
+		return err
+	} else {
+		_field = v
+	}
+	p.Code = _field
+	return nil
+}
+func (p *PortalLogoutResponse) ReadField2(iprot thrift.TProtocol) error {
+
+	var _field string
+	if v, err := iprot.ReadString(); err != nil {
+		return err
+	} else {
+		_field = v
+	}
+	p.Msg = _field
+	return nil
+}
+func (p *PortalLogoutResponse) ReadField3(iprot thrift.TProtocol) error {
+
+	var _field string
+	if v, err := iprot.ReadString(); err != nil {
+		return err
+	} else {
+		_field = v
+	}
+	p.RedirectURL = _field
+	return nil
+}
+
+func (p *PortalLogoutResponse) Write(oprot thrift.TProtocol) (err error) {
+	var fieldId int16
+	if err = oprot.WriteStructBegin("PortalLogoutResponse"); err != nil {
+		goto WriteStructBeginError
+	}
+	if p != nil {
+		if err = p.writeField1(oprot); err != nil {
+			fieldId = 1
+			goto WriteFieldError
+		}
+		if err = p.writeField2(oprot); err != nil {
+			fieldId = 2
+			goto WriteFieldError
+		}
+		if err = p.writeField3(oprot); err != nil {
+			fieldId = 3
+			goto WriteFieldError
+		}
+	}
+	if err = oprot.WriteFieldStop(); err != nil {
+		goto WriteFieldStopError
+	}
+	if err = oprot.WriteStructEnd(); err != nil {
+		goto WriteStructEndError
+	}
+	return nil
+WriteStructBeginError:
+	return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+WriteFieldError:
+	return thrift.PrependError(fmt.Sprintf("%T write field %d error: ", p, fieldId), err)
+WriteFieldStopError:
+	return thrift.PrependError(fmt.Sprintf("%T write field stop error: ", p), err)
+WriteStructEndError:
+	return thrift.PrependError(fmt.Sprintf("%T write struct end error: ", p), err)
+}
+
+func (p *PortalLogoutResponse) writeField1(oprot thrift.TProtocol) (err error) {
+	if err = oprot.WriteFieldBegin("code", thrift.I32, 1); err != nil {
+		goto WriteFieldBeginError
+	}
+	if err := oprot.WriteI32(p.Code); err != nil {
+		return err
+	}
+	if err = oprot.WriteFieldEnd(); err != nil {
+		goto WriteFieldEndError
+	}
+	return nil
+WriteFieldBeginError:
+	return thrift.PrependError(fmt.Sprintf("%T write field 1 begin error: ", p), err)
+WriteFieldEndError:
+	return thrift.PrependError(fmt.Sprintf("%T write field 1 end error: ", p), err)
+}
+func (p *PortalLogoutResponse) writeField2(oprot thrift.TProtocol) (err error) {
+	if err = oprot.WriteFieldBegin("msg", thrift.STRING, 2); err != nil {
+		goto WriteFieldBeginError
+	}
+	if err := oprot.WriteString(p.Msg); err != nil {
+		return err
+	}
+	if err = oprot.WriteFieldEnd(); err != nil {
+		goto WriteFieldEndError
+	}
+	return nil
+WriteFieldBeginError:
+	return thrift.PrependError(fmt.Sprintf("%T write field 2 begin error: ", p), err)
+WriteFieldEndError:
+	return thrift.PrependError(fmt.Sprintf("%T write field 2 end error: ", p), err)
+}
+func (p *PortalLogoutResponse) writeField3(oprot thrift.TProtocol) (err error) {
+	if err = oprot.WriteFieldBegin("redirect_url", thrift.STRING, 3); err != nil {
+		goto WriteFieldBeginError
+	}
+	if err := oprot.WriteString(p.RedirectURL); err != nil {
+		return err
+	}
+	if err = oprot.WriteFieldEnd(); err != nil {
+		goto WriteFieldEndError
+	}
+	return nil
+WriteFieldBeginError:
+	return thrift.PrependError(fmt.Sprintf("%T write field 3 begin error: ", p), err)
+WriteFieldEndError:
+	return thrift.PrependError(fmt.Sprintf("%T write field 3 end error: ", p), err)
+}
+
+func (p *PortalLogoutResponse) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("PortalLogoutResponse(%+v)", *p)
+
+}
+
 type AppUserInfo struct {
 	UserUniqueName string `thrift:"user_unique_name,1,required" form:"user_unique_name,required" json:"user_unique_name,required" query:"user_unique_name,required"`
 }
@@ -2897,6 +3276,8 @@ type PortalService interface {
 	RefreshToken(ctx context.Context, req *RefreshTokenRequest) (r *RefreshTokenResponse, err error)
 	// 获取用户信息
 	GetUserInfo(ctx context.Context, accessToken string) (r *GetUserInfoResponse, err error)
+	// 注销用户登录
+	Logout(ctx context.Context, req *PortalLogoutRequest) (r *PortalLogoutResponse, err error)
 }
 
 type PortalServiceClient struct {
@@ -2952,6 +3333,15 @@ func (p *PortalServiceClient) GetUserInfo(ctx context.Context, accessToken strin
 	}
 	return _result.GetSuccess(), nil
 }
+func (p *PortalServiceClient) Logout(ctx context.Context, req *PortalLogoutRequest) (r *PortalLogoutResponse, err error) {
+	var _args PortalServiceLogoutArgs
+	_args.Req = req
+	var _result PortalServiceLogoutResult
+	if err = p.Client_().Call(ctx, "Logout", &_args, &_result); err != nil {
+		return
+	}
+	return _result.GetSuccess(), nil
+}
 
 type PortalServiceProcessor struct {
 	processorMap map[string]thrift.TProcessorFunction
@@ -2976,6 +3366,7 @@ func NewPortalServiceProcessor(handler PortalService) *PortalServiceProcessor {
 	self.AddToProcessorMap("ExchangeToken", &portalServiceProcessorExchangeToken{handler: handler})
 	self.AddToProcessorMap("RefreshToken", &portalServiceProcessorRefreshToken{handler: handler})
 	self.AddToProcessorMap("GetUserInfo", &portalServiceProcessorGetUserInfo{handler: handler})
+	self.AddToProcessorMap("Logout", &portalServiceProcessorLogout{handler: handler})
 	return self
 }
 func (p *PortalServiceProcessor) Process(ctx context.Context, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
@@ -3123,6 +3514,54 @@ func (p *portalServiceProcessorGetUserInfo) Process(ctx context.Context, seqId i
 		result.Success = retval
 	}
 	if err2 = oprot.WriteMessageBegin("GetUserInfo", thrift.REPLY, seqId); err2 != nil {
+		err = err2
+	}
+	if err2 = result.Write(oprot); err == nil && err2 != nil {
+		err = err2
+	}
+	if err2 = oprot.WriteMessageEnd(); err == nil && err2 != nil {
+		err = err2
+	}
+	if err2 = oprot.Flush(ctx); err == nil && err2 != nil {
+		err = err2
+	}
+	if err != nil {
+		return
+	}
+	return true, err
+}
+
+type portalServiceProcessorLogout struct {
+	handler PortalService
+}
+
+func (p *portalServiceProcessorLogout) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+	args := PortalServiceLogoutArgs{}
+	if err = args.Read(iprot); err != nil {
+		iprot.ReadMessageEnd()
+		x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err.Error())
+		oprot.WriteMessageBegin("Logout", thrift.EXCEPTION, seqId)
+		x.Write(oprot)
+		oprot.WriteMessageEnd()
+		oprot.Flush(ctx)
+		return false, err
+	}
+
+	iprot.ReadMessageEnd()
+	var err2 error
+	result := PortalServiceLogoutResult{}
+	var retval *PortalLogoutResponse
+	if retval, err2 = p.handler.Logout(ctx, args.Req); err2 != nil {
+		x := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing Logout: "+err2.Error())
+		oprot.WriteMessageBegin("Logout", thrift.EXCEPTION, seqId)
+		x.Write(oprot)
+		oprot.WriteMessageEnd()
+		oprot.Flush(ctx)
+		return true, err2
+	} else {
+		result.Success = retval
+	}
+	if err2 = oprot.WriteMessageBegin("Logout", thrift.REPLY, seqId); err2 != nil {
 		err = err2
 	}
 	if err2 = result.Write(oprot); err == nil && err2 != nil {
@@ -4007,5 +4446,297 @@ func (p *PortalServiceGetUserInfoResult) String() string {
 		return "<nil>"
 	}
 	return fmt.Sprintf("PortalServiceGetUserInfoResult(%+v)", *p)
+
+}
+
+type PortalServiceLogoutArgs struct {
+	Req *PortalLogoutRequest `thrift:"req,1"`
+}
+
+func NewPortalServiceLogoutArgs() *PortalServiceLogoutArgs {
+	return &PortalServiceLogoutArgs{}
+}
+
+func (p *PortalServiceLogoutArgs) InitDefault() {
+}
+
+var PortalServiceLogoutArgs_Req_DEFAULT *PortalLogoutRequest
+
+func (p *PortalServiceLogoutArgs) GetReq() (v *PortalLogoutRequest) {
+	if !p.IsSetReq() {
+		return PortalServiceLogoutArgs_Req_DEFAULT
+	}
+	return p.Req
+}
+
+var fieldIDToName_PortalServiceLogoutArgs = map[int16]string{
+	1: "req",
+}
+
+func (p *PortalServiceLogoutArgs) IsSetReq() bool {
+	return p.Req != nil
+}
+
+func (p *PortalServiceLogoutArgs) Read(iprot thrift.TProtocol) (err error) {
+	var fieldTypeId thrift.TType
+	var fieldId int16
+
+	if _, err = iprot.ReadStructBegin(); err != nil {
+		goto ReadStructBeginError
+	}
+
+	for {
+		_, fieldTypeId, fieldId, err = iprot.ReadFieldBegin()
+		if err != nil {
+			goto ReadFieldBeginError
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+
+		switch fieldId {
+		case 1:
+			if fieldTypeId == thrift.STRUCT {
+				if err = p.ReadField1(iprot); err != nil {
+					goto ReadFieldError
+				}
+			} else if err = iprot.Skip(fieldTypeId); err != nil {
+				goto SkipFieldError
+			}
+		default:
+			if err = iprot.Skip(fieldTypeId); err != nil {
+				goto SkipFieldError
+			}
+		}
+		if err = iprot.ReadFieldEnd(); err != nil {
+			goto ReadFieldEndError
+		}
+	}
+	if err = iprot.ReadStructEnd(); err != nil {
+		goto ReadStructEndError
+	}
+
+	return nil
+ReadStructBeginError:
+	return thrift.PrependError(fmt.Sprintf("%T read struct begin error: ", p), err)
+ReadFieldBeginError:
+	return thrift.PrependError(fmt.Sprintf("%T read field %d begin error: ", p, fieldId), err)
+ReadFieldError:
+	return thrift.PrependError(fmt.Sprintf("%T read field %d '%s' error: ", p, fieldId, fieldIDToName_PortalServiceLogoutArgs[fieldId]), err)
+SkipFieldError:
+	return thrift.PrependError(fmt.Sprintf("%T field %d skip type %d error: ", p, fieldId, fieldTypeId), err)
+
+ReadFieldEndError:
+	return thrift.PrependError(fmt.Sprintf("%T read field end error", p), err)
+ReadStructEndError:
+	return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+}
+
+func (p *PortalServiceLogoutArgs) ReadField1(iprot thrift.TProtocol) error {
+	_field := NewPortalLogoutRequest()
+	if err := _field.Read(iprot); err != nil {
+		return err
+	}
+	p.Req = _field
+	return nil
+}
+
+func (p *PortalServiceLogoutArgs) Write(oprot thrift.TProtocol) (err error) {
+	var fieldId int16
+	if err = oprot.WriteStructBegin("Logout_args"); err != nil {
+		goto WriteStructBeginError
+	}
+	if p != nil {
+		if err = p.writeField1(oprot); err != nil {
+			fieldId = 1
+			goto WriteFieldError
+		}
+	}
+	if err = oprot.WriteFieldStop(); err != nil {
+		goto WriteFieldStopError
+	}
+	if err = oprot.WriteStructEnd(); err != nil {
+		goto WriteStructEndError
+	}
+	return nil
+WriteStructBeginError:
+	return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+WriteFieldError:
+	return thrift.PrependError(fmt.Sprintf("%T write field %d error: ", p, fieldId), err)
+WriteFieldStopError:
+	return thrift.PrependError(fmt.Sprintf("%T write field stop error: ", p), err)
+WriteStructEndError:
+	return thrift.PrependError(fmt.Sprintf("%T write struct end error: ", p), err)
+}
+
+func (p *PortalServiceLogoutArgs) writeField1(oprot thrift.TProtocol) (err error) {
+	if err = oprot.WriteFieldBegin("req", thrift.STRUCT, 1); err != nil {
+		goto WriteFieldBeginError
+	}
+	if err := p.Req.Write(oprot); err != nil {
+		return err
+	}
+	if err = oprot.WriteFieldEnd(); err != nil {
+		goto WriteFieldEndError
+	}
+	return nil
+WriteFieldBeginError:
+	return thrift.PrependError(fmt.Sprintf("%T write field 1 begin error: ", p), err)
+WriteFieldEndError:
+	return thrift.PrependError(fmt.Sprintf("%T write field 1 end error: ", p), err)
+}
+
+func (p *PortalServiceLogoutArgs) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("PortalServiceLogoutArgs(%+v)", *p)
+
+}
+
+type PortalServiceLogoutResult struct {
+	Success *PortalLogoutResponse `thrift:"success,0,optional"`
+}
+
+func NewPortalServiceLogoutResult() *PortalServiceLogoutResult {
+	return &PortalServiceLogoutResult{}
+}
+
+func (p *PortalServiceLogoutResult) InitDefault() {
+}
+
+var PortalServiceLogoutResult_Success_DEFAULT *PortalLogoutResponse
+
+func (p *PortalServiceLogoutResult) GetSuccess() (v *PortalLogoutResponse) {
+	if !p.IsSetSuccess() {
+		return PortalServiceLogoutResult_Success_DEFAULT
+	}
+	return p.Success
+}
+
+var fieldIDToName_PortalServiceLogoutResult = map[int16]string{
+	0: "success",
+}
+
+func (p *PortalServiceLogoutResult) IsSetSuccess() bool {
+	return p.Success != nil
+}
+
+func (p *PortalServiceLogoutResult) Read(iprot thrift.TProtocol) (err error) {
+	var fieldTypeId thrift.TType
+	var fieldId int16
+
+	if _, err = iprot.ReadStructBegin(); err != nil {
+		goto ReadStructBeginError
+	}
+
+	for {
+		_, fieldTypeId, fieldId, err = iprot.ReadFieldBegin()
+		if err != nil {
+			goto ReadFieldBeginError
+		}
+		if fieldTypeId == thrift.STOP {
+			break
+		}
+
+		switch fieldId {
+		case 0:
+			if fieldTypeId == thrift.STRUCT {
+				if err = p.ReadField0(iprot); err != nil {
+					goto ReadFieldError
+				}
+			} else if err = iprot.Skip(fieldTypeId); err != nil {
+				goto SkipFieldError
+			}
+		default:
+			if err = iprot.Skip(fieldTypeId); err != nil {
+				goto SkipFieldError
+			}
+		}
+		if err = iprot.ReadFieldEnd(); err != nil {
+			goto ReadFieldEndError
+		}
+	}
+	if err = iprot.ReadStructEnd(); err != nil {
+		goto ReadStructEndError
+	}
+
+	return nil
+ReadStructBeginError:
+	return thrift.PrependError(fmt.Sprintf("%T read struct begin error: ", p), err)
+ReadFieldBeginError:
+	return thrift.PrependError(fmt.Sprintf("%T read field %d begin error: ", p, fieldId), err)
+ReadFieldError:
+	return thrift.PrependError(fmt.Sprintf("%T read field %d '%s' error: ", p, fieldId, fieldIDToName_PortalServiceLogoutResult[fieldId]), err)
+SkipFieldError:
+	return thrift.PrependError(fmt.Sprintf("%T field %d skip type %d error: ", p, fieldId, fieldTypeId), err)
+
+ReadFieldEndError:
+	return thrift.PrependError(fmt.Sprintf("%T read field end error", p), err)
+ReadStructEndError:
+	return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+}
+
+func (p *PortalServiceLogoutResult) ReadField0(iprot thrift.TProtocol) error {
+	_field := NewPortalLogoutResponse()
+	if err := _field.Read(iprot); err != nil {
+		return err
+	}
+	p.Success = _field
+	return nil
+}
+
+func (p *PortalServiceLogoutResult) Write(oprot thrift.TProtocol) (err error) {
+	var fieldId int16
+	if err = oprot.WriteStructBegin("Logout_result"); err != nil {
+		goto WriteStructBeginError
+	}
+	if p != nil {
+		if err = p.writeField0(oprot); err != nil {
+			fieldId = 0
+			goto WriteFieldError
+		}
+	}
+	if err = oprot.WriteFieldStop(); err != nil {
+		goto WriteFieldStopError
+	}
+	if err = oprot.WriteStructEnd(); err != nil {
+		goto WriteStructEndError
+	}
+	return nil
+WriteStructBeginError:
+	return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err)
+WriteFieldError:
+	return thrift.PrependError(fmt.Sprintf("%T write field %d error: ", p, fieldId), err)
+WriteFieldStopError:
+	return thrift.PrependError(fmt.Sprintf("%T write field stop error: ", p), err)
+WriteStructEndError:
+	return thrift.PrependError(fmt.Sprintf("%T write struct end error: ", p), err)
+}
+
+func (p *PortalServiceLogoutResult) writeField0(oprot thrift.TProtocol) (err error) {
+	if p.IsSetSuccess() {
+		if err = oprot.WriteFieldBegin("success", thrift.STRUCT, 0); err != nil {
+			goto WriteFieldBeginError
+		}
+		if err := p.Success.Write(oprot); err != nil {
+			return err
+		}
+		if err = oprot.WriteFieldEnd(); err != nil {
+			goto WriteFieldEndError
+		}
+	}
+	return nil
+WriteFieldBeginError:
+	return thrift.PrependError(fmt.Sprintf("%T write field 0 begin error: ", p), err)
+WriteFieldEndError:
+	return thrift.PrependError(fmt.Sprintf("%T write field 0 end error: ", p), err)
+}
+
+func (p *PortalServiceLogoutResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("PortalServiceLogoutResult(%+v)", *p)
 
 }
