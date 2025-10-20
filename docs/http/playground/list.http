@@ -1,6 +1,6 @@
 ### POST request to example server
 POST http://{{host}}:{{port}}/api/playground_api/space/list
-Cookie: i18next=zh-CN; session_key=eyJpZCI6NzU2MzIwNzA5NzEyMzM0MDI4OCwiY3JlYXRlZF9hdCI6IjIwMjUtMTAtMjBUMTU6NDY6MTYuNTI0NTA1MjgzKzA4OjAwIiwiZXhwaXJlc19hdCI6IjIwMjUtMTEtMTlUMTU6NDY6MTYuNTI0NTA1Mzk5KzA4OjAwIn1i59eaLuSq6zXt1LJFT8rPGvrVt14s6hDGl5pWXo0mOA; max-age=2592000; domain=localhost:8888; path=/; HttpOnly; SameSite
+Cookie: i18next=zh-CN; session_key=eyJpZCI6NzU2MzIyNDM3OTcyNzgwNjQ2NCwiY3JlYXRlZF9hdCI6IjIwMjUtMTAtMjBUMTY6NTM6MjAuNDQyMjM2MDk5KzA4OjAwIiwiZXhwaXJlc19hdCI6IjIwMjUtMTEtMTlUMTY6NTM6MjAuNDQyMjM2MjAxKzA4OjAwIn1Os_2I_6Nas81UtTBjWaPPg3wWYdfI6wKuS8ekqJtYSQ; max-age=2592000; domain=localhost:8888; path=/; HttpOnly; SameSite
 
 ### Response success
 HTTP/1.1 200 OK

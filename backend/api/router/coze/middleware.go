@@ -1605,3 +1605,8 @@ func _login0Mw() []app.HandlerFunc {
 	// your code...
 	return nil
 }
+
+func _logout0Mw() []app.HandlerFunc {
+	// your code...
+	return nil
+}

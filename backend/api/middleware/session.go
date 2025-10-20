@@ -36,7 +36,7 @@ var noNeedSessionCheckPath = map[string]bool{
 	"/api/passport/web/email/login/":       true,
 	"/api/passport/web/email/register/v2/": true,
 	"/api/oauth2/token":                    true,
-	"/api/portal/oauth2/token":             true,
+	"/api/oauth2/logout":                   true,
 }
 
 func SessionAuthMW() app.HandlerFunc {

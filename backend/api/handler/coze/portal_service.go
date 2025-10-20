@@ -35,6 +35,7 @@ import (
 	"github.com/coze-dev/coze-studio/backend/api/model/portal"
 	"github.com/coze-dev/coze-studio/backend/application/user"
 	"github.com/coze-dev/coze-studio/backend/domain/user/entity"
+	"github.com/coze-dev/coze-studio/backend/pkg/ctxcache"
 	"github.com/coze-dev/coze-studio/backend/pkg/errorx"
 	"github.com/coze-dev/coze-studio/backend/pkg/hertzutil/domain"
 	"github.com/coze-dev/coze-studio/backend/pkg/i18n"
@@ -153,11 +154,15 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 		return
 	}
 
-	userAccessTokenKey := fmt.Sprintf("%s%d", consts.PortalAccessTokenPrefix, cozeUserInfo.UserIDStr)
-	logs.Infof(", set portal access token cache, key=%s, value=%s, ttl=%v", userAccessTokenKey, portalAccessAuth.AccessToken, portalAccessAuth.ExpiresIn)
-	err = user.UserApplicationSVC.SetCacheUserPortalAccessToken(ctx, userAccessTokenKey, portalAccessAuth.AccessToken, time.Duration(portalAccessAuth.ExpiresIn)*time.Second)
-	if err != nil {
-		logs.CtxErrorf(ctx, "SetCacheUserPortalAccessToken failed, err=%v", err)
+	accessToken := portalAccessAuth.AccessToken
+	if accessToken != "" {
+		userAccessTokenKey := fmt.Sprintf("%s%s", consts.PortalAccessTokenPrefix, accessToken)
+		accessTokenToSessionKey := fmt.Sprintf("%s:%s", cozeUserInfo.UserIDStr, cozeSessionKey)
+		logs.Infof(", set portal access token cache, key=%s, value=%s, ttl=%v", userAccessTokenKey, accessTokenToSessionKey, portalAccessAuth.ExpiresIn)
+		err = user.UserApplicationSVC.SetCacheUserPortalAccessToken(ctx, userAccessTokenKey, accessTokenToSessionKey, time.Duration(portalAccessAuth.ExpiresIn)*time.Second)
+		if err != nil {
+			logs.CtxErrorf(ctx, "SetCacheUserPortalAccessToken failed, err=%v", err)
+		}
 	}
 
 	appUserInfo := &portal.AppUserInfo{
@@ -485,4 +490,72 @@ func validatePortalToken(ctx context.Context, accessToken string) (*PortalUserIn
 	}
 
 	return &result.Data, nil
+}
+
+// Logout from portal oauth2
+// @router /api/oauth2/logout [GET]
+func Logout(ctx context.Context, c *app.RequestContext) {
+	var err error
+	var req portal.PortalLogoutRequest
+	err = c.BindAndValidate(&req)
+	if err != nil {
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+
+	// logout portal
+	userAccessTokenKey := fmt.Sprintf("%s%s", consts.PortalAccessTokenPrefix, req.AccessToken)
+	logs.Infof("logout portal, accessTokenKey=%s", userAccessTokenKey)
+	accessTokenToSessionKey, err := user.UserApplicationSVC.GetCachedUserPortalAccessToken(ctx, userAccessTokenKey)
+	if err != nil {
+		logs.CtxErrorf(ctx, "GetCachedUserPortalAccessToken failed, err=%v", err)
+	}
+
+	if accessTokenToSessionKey != "" {
+		accessTokenToSessionKeySplitArr := strings.Split(accessTokenToSessionKey, ":")
+		if len(accessTokenToSessionKeySplitArr) == 2 {
+			userId := accessTokenToSessionKeySplitArr[0]
+			cozeSessionKey := accessTokenToSessionKeySplitArr[1]
+			logs.Infof("logout portal, userId=%s, cozeSessionKey=%s", userId, cozeSessionKey)
+			portalLogoutGet(ctx, req.AccessToken)
+			// delete cache
+			err = user.UserApplicationSVC.DeleteCachedUserPortalAccessToken(ctx, userAccessTokenKey)
+			if err != nil {
+				logs.CtxErrorf(ctx, "DeleteCacheUserPortalAccessToken failed, err=%v", err)
+			}
+
+			// Validate the session and put it into context for logout
+			session, exist, err := user.UserApplicationSVC.DomainSVC.ValidateSession(ctx, cozeSessionKey)
+			if err != nil {
+				logs.CtxErrorf(ctx, "ValidateSession failed, err=%v", err)
+				internalServerErrorResponse(ctx, c, err)
+				return
+			}
+
+			if !exist {
+				logs.CtxWarnf(ctx, "Session not exist for key: %s", cozeSessionKey)
+				httputil.InternalError(ctx, c,
+					errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", fmt.Sprintf("%s: %s", "Session not exist, for access_token", userAccessTokenKey))))
+			} else {
+				// Put session into context so PassportWebLogoutGet can access it
+				logs.Debugf("Put session into context, userId: %d, locale: %s, create_at: %v, expire_at: %v", session.UserID, session.Locale, session.CreatedAt, session.ExpiresAt)
+				ctxcache.Store(ctx, consts.SessionDataKeyInCtx, session)
+			}
+		}
+	}
+
+	// logout coze session
+	logoutReq := new(passport.PassportWebLogoutGetRequest)
+	logoutResp, err := user.UserApplicationSVC.PassportWebLogoutGet(ctx, logoutReq)
+	if err != nil {
+		internalServerErrorResponse(ctx, c, err)
+		return
+	}
+
+	resp := new(portal.PortalLogoutResponse)
+	resp.Code = logoutResp.Code
+	resp.Msg = logoutResp.Msg
+	resp.RedirectURL = logoutResp.RedirectURL
+
+	c.JSON(http.StatusOK, resp)
 }

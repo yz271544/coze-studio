@@ -225,6 +225,7 @@ func Register(r *server.Hertz) {
 		}
 		{
 			_oauth2 := _api.Group("/oauth2", _oauth2Mw()...)
+			_oauth2.GET("/logout", append(_logoutMw(), coze.Logout)...)
 			_oauth2.POST("/refresh", append(_refreshtokenMw(), coze.RefreshToken)...)
 			_oauth2.GET("/token", append(_exchangetokenMw(), coze.ExchangeToken)...)
 			_oauth2.GET("/userinfo", append(_getuserinfoMw(), coze.GetUserInfo)...)
@@ -265,8 +266,8 @@ func Register(r *server.Hertz) {
 					}
 				}
 				{
-					_logout := _web.Group("/logout", _logoutMw()...)
-					_logout.GET("/", append(_passportweblogoutgetMw(), coze.PassportWebLogoutGet)...)
+					_logout0 := _web.Group("/logout", _logout0Mw()...)
+					_logout0.GET("/", append(_passportweblogoutgetMw(), coze.PassportWebLogoutGet)...)
 				}
 				{
 					_uniqname := _web.Group("/uniqname", _uniqnameMw()...)
