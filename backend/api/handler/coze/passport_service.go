@@ -29,13 +29,16 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/protocol"
+	"github.com/coze-dev/coze-studio/backend/api/internal/httputil"
 	"github.com/coze-dev/coze-studio/backend/api/model/passport"
 	"github.com/coze-dev/coze-studio/backend/application/user"
 	"github.com/coze-dev/coze-studio/backend/domain/user/entity"
+	"github.com/coze-dev/coze-studio/backend/pkg/errorx"
 	"github.com/coze-dev/coze-studio/backend/pkg/hertzutil/domain"
 	"github.com/coze-dev/coze-studio/backend/pkg/i18n"
 	"github.com/coze-dev/coze-studio/backend/pkg/logs"
 	"github.com/coze-dev/coze-studio/backend/types/consts"
+	"github.com/coze-dev/coze-studio/backend/types/errno"
 )
 
 // PassportWebEmailRegisterV2Post .
@@ -78,10 +81,40 @@ func PassportWebLogoutGet(ctx context.Context, c *app.RequestContext) {
 		return
 	}
 
+	s := c.Cookie(entity.SessionKey)
+	if len(s) == 0 {
+		logs.Errorf("session id is nil, path: %s", string(c.GetRequest().URI().Path()))
+		httputil.InternalError(ctx, c,
+			errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", "missing session_key in cookie")))
+		return
+	}
+
+	// sessionID -> sessionData
+	session, err := user.UserApplicationSVC.ValidateSession(ctx, string(s))
+	if err != nil {
+		logs.Errorf("validate session failed, err: %v", err)
+		httputil.InternalError(ctx, c, err)
+		return
+	}
+
 	resp, err := user.UserApplicationSVC.PassportWebLogoutGet(ctx, &req)
 	if err != nil {
 		internalServerErrorResponse(ctx, c, err)
 		return
+	}
+
+	sessionKeyUserIdKey := fmt.Sprintf("%s%d", consts.PortalSessionKeyPrefix, session.UserID)
+	userAccessToken, err := user.UserApplicationSVC.GetCachedUserPortalAccessToken(ctx, sessionKeyUserIdKey)
+	if err != nil {
+		logs.Warnf("get cached access token failed: %v", err)
+	}
+	if userAccessToken != "" {
+		portalLogoutGet(ctx, userAccessToken)
+		// clear cache
+		err = user.UserApplicationSVC.DeleteCachedUserPortalAccessToken(ctx, sessionKeyUserIdKey)
+		if err != nil {
+			logs.CtxErrorf(ctx, "delete cached user portal access token failed, key=%s, err=%v", userAccessToken, err)
+		}
 	}
 
 	c.JSON(http.StatusOK, resp)

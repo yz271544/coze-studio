@@ -156,10 +156,19 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 
 	accessToken := portalAccessAuth.AccessToken
 	if accessToken != "" {
+		// 缓存门户访问令牌与Coze会话的映射关系
 		userAccessTokenKey := fmt.Sprintf("%s%s", consts.PortalAccessTokenPrefix, accessToken)
 		accessTokenToSessionKey := fmt.Sprintf("%s:%s", cozeUserInfo.UserIDStr, cozeSessionKey)
 		logs.Infof(", set portal access token cache, key=%s, value=%s, ttl=%v", userAccessTokenKey, accessTokenToSessionKey, portalAccessAuth.ExpiresIn)
 		err = user.UserApplicationSVC.SetCacheUserPortalAccessToken(ctx, userAccessTokenKey, accessTokenToSessionKey, time.Duration(portalAccessAuth.ExpiresIn)*time.Second)
+		if err != nil {
+			logs.CtxErrorf(ctx, "SetCacheUserPortalAccessToken failed, err=%v", err)
+		}
+
+		// 缓存Coze用户ID与门户访问令牌的映射关系
+		sessionKeyUserIdKey := fmt.Sprintf("%s%d", consts.PortalSessionKeyPrefix, cozeUserInfo.UserIDStr)
+		logs.Infof(", set portal access token cache, key=%s, value=%s, ttl=%v", sessionKeyUserIdKey, accessToken, portalAccessAuth.ExpiresIn)
+		err = user.UserApplicationSVC.SetCacheUserPortalAccessToken(ctx, sessionKeyUserIdKey, accessToken, time.Duration(portalAccessAuth.ExpiresIn)*time.Second)
 		if err != nil {
 			logs.CtxErrorf(ctx, "SetCacheUserPortalAccessToken failed, err=%v", err)
 		}

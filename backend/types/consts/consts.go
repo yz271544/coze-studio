@@ -73,6 +73,7 @@ const (
 	SessionDataKeyInCtx = "session_data_key_in_ctx"
 	OpenapiAuthKeyInCtx = "openapi_auth_key_in_ctx"
 
+	PortalSessionKeyPrefix  = "coze_portal_session_key:"
 	PortalAccessTokenPrefix = "coze_portal_access_token:"
 
 	CodeRunnerType           = "CODE_RUNNER_TYPE"
