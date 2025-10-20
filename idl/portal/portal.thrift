@@ -54,6 +54,18 @@ struct GetUserInfoResponse {
     3: PortalUserInfoWithMenus data,
 }
 
+// portal oauth2 logout request
+struct PortalLogoutRequest {
+    1: string access_token
+}
+
+// portal oauth2 logout response
+struct PortalLogoutResponse {
+    1: i32 code,
+    2: string msg,
+    3: string redirect_url
+}
+
 
 struct AppUserInfo {
     1: required string user_unique_name
@@ -91,4 +103,7 @@ service PortalService {
     
     // 获取用户信息
     GetUserInfoResponse GetUserInfo(1: string access_token) (api.get="/api/oauth2/userinfo"),
+
+    // 注销用户登录
+    PortalLogoutResponse Logout(1: PortalLogoutRequest req) (api.get="/api/oauth2/logout"),
 }

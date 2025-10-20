@@ -107,16 +107,15 @@ func PassportWebLogoutGet(ctx context.Context, c *app.RequestContext) {
 	userAccessTokenKey := fmt.Sprintf("%s%d", consts.PortalAccessTokenPrefix, session.UserID)
 	userAccessToken, err := user.UserApplicationSVC.GetCachedUserPortalAccessToken(ctx, userAccessTokenKey)
 	if err != nil {
-		logs.Errorf("get cached access token failed: %v", err)
-		httputil.InternalError(ctx, c,
-			errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", err.Error())))
-		return
+		logs.Warnf("get cached access token failed: %v", err)
 	}
-	portalLogoutGet(ctx, userAccessToken)
-	// clear cache
-	err = user.UserApplicationSVC.DeleteCachedUserPortalAccessToken(ctx, userAccessTokenKey)
-	if err != nil {
-		logs.CtxErrorf(ctx, "delete cached user portal access token failed, key=%s, err=%v", userAccessToken, err)
+	if userAccessToken != "" {
+		portalLogoutGet(ctx, userAccessToken)
+		// clear cache
+		err = user.UserApplicationSVC.DeleteCachedUserPortalAccessToken(ctx, userAccessTokenKey)
+		if err != nil {
+			logs.CtxErrorf(ctx, "delete cached user portal access token failed, key=%s, err=%v", userAccessToken, err)
+		}
 	}
 
 	c.JSON(http.StatusOK, resp)
