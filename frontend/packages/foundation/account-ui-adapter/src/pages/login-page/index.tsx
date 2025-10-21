@@ -35,8 +35,8 @@ export const LoginPage: FC = () => {
   const portalPointCode = getAuthCode() || '';
   const { login, loginLoading, registerLoading, loginPortal } = useLoginService(
     {
-      email: '',
-      password: '',
+      email,
+      password,
       code: portalPointCode,
     },
   );
