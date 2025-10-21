@@ -23,6 +23,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/coze-dev/coze-studio/backend/api/model/app/developer_api"
 	"github.com/coze-dev/coze-studio/backend/api/model/passport"
@@ -86,6 +87,48 @@ func (u *UserApplicationService) PassportWebEmailRegisterV2(ctx context.Context,
 	}, userInfo.SessionKey, nil
 }
 
+func (u *UserApplicationService) PassportWebUniqNameRegisterV2(ctx context.Context, locale string, req *passport.PassportWebUniqNameRegisterV2PostRequest) (
+	resp *passport.PassportWebUniqNameRegisterV2PostResponse, sessionKey string, err error,
+) {
+	// Verify that the email format is legitimate
+	if req.GetUserUniqueName() == "" {
+		return nil, "", errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("msg", "Invalid unique name"))
+	}
+
+	// Allow Register Checker
+	if !u.allowRegisterChecker(req.GetEmail()) {
+		return nil, "", errorx.New(errno.ErrNotAllowedRegisterCode)
+	}
+
+	// Get default password from env
+	defaultPassword := os.Getenv(consts.DefaultPasswordForUniqNameRegister)
+	if defaultPassword == "" {
+		return nil, "", errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", "Default password is not set"))
+	}
+
+	userInfo, err := u.DomainSVC.Create(ctx, &user.CreateUserRequest{
+		Name:       req.GetName(),
+		UniqueName: req.GetUserUniqueName(),
+		Email:      req.GetEmail(),
+		Password:   defaultPassword,
+
+		Locale: locale,
+	})
+	if err != nil {
+		return nil, "", err
+	}
+
+	userInfo, err = u.DomainSVC.LoginByUniqName(ctx, req.GetUserUniqueName(), defaultPassword)
+	if err != nil {
+		return nil, "", err
+	}
+
+	return &passport.PassportWebUniqNameRegisterV2PostResponse{
+		Data: userDo2PassportTo(userInfo),
+		Code: 0,
+	}, userInfo.SessionKey, nil
+}
+
 func (u *UserApplicationService) allowRegisterChecker(email string) bool {
 	disableUserRegistration := os.Getenv(consts.DisableUserRegistration)
 	if strings.ToLower(disableUserRegistration) != "true" {
@@ -126,6 +169,21 @@ func (u *UserApplicationService) PassportWebEmailLoginPost(ctx context.Context, 
 	}
 
 	return &passport.PassportWebEmailLoginPostResponse{
+		Data: userDo2PassportTo(userInfo),
+		Code: 0,
+	}, userInfo.SessionKey, nil
+}
+
+// PassportWebUniqNameLoginPost handle user unique name login requests
+func (u *UserApplicationService) PassportWebUniqNameLoginPost(ctx context.Context, req *passport.PassportWebUniqNameLoginPostRequest) (
+	resp *passport.PassportWebUniqNameLoginPostResponse, sessionKey string, err error,
+) {
+	userInfo, err := u.DomainSVC.LoginByUniqName(ctx, req.GetUniqName(), req.GetPassword())
+	if err != nil {
+		return nil, "", err
+	}
+
+	return &passport.PassportWebUniqNameLoginPostResponse{
 		Data: userDo2PassportTo(userInfo),
 		Code: 0,
 	}, userInfo.SessionKey, nil
@@ -305,6 +363,27 @@ func (u *UserApplicationService) ValidateSession(ctx context.Context, sessionKey
 	}
 
 	return session, nil
+}
+
+func (u *UserApplicationService) SetCacheUserPortalAccessToken(ctx context.Context, portalAccessTokenKey, accessToken string, ttl time.Duration) error {
+	return u.DomainSVC.CacheSet(ctx, portalAccessTokenKey, accessToken, ttl)
+}
+
+func (u *UserApplicationService) GetCachedUserPortalAccessToken(ctx context.Context, portalAccessTokenKey string) (string, error) {
+	return u.DomainSVC.CacheGet(ctx, portalAccessTokenKey)
+}
+
+func (u *UserApplicationService) DeleteCachedUserPortalAccessToken(ctx context.Context, portalAccessTokenKey string) error {
+	return u.DomainSVC.CacheDel(ctx, portalAccessTokenKey)
+}
+
+func (u *UserApplicationService) ExistsCachedUserPortalAccessToken(ctx context.Context, portalAccessTokenKey string) (bool, error) {
+	exist, err := u.DomainSVC.CacheExists(ctx, portalAccessTokenKey)
+	if err != nil {
+		return false, err
+	}
+
+	return exist, nil
 }
 
 func userDo2PassportTo(userDo *entity.User) *passport.User {

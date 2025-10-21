@@ -33,6 +33,23 @@ struct PassportWebEmailRegisterV2PostResponse {
     254: required string         msg
 }
 
+struct PassportWebUniqNameRegisterV2PostRequest {
+    11: required string user_unique_name
+    12: optional string name // nick name
+
+    23: optional string email
+    24: optional string description
+}
+
+struct PassportWebUniqNameRegisterV2PostResponse {
+
+    1: required User data
+
+    253: required i32            code
+    254: required string         msg
+}
+
+
 struct PassportWebLogoutGetRequest {
 }
 
@@ -50,6 +67,18 @@ struct PassportWebEmailLoginPostRequest {
 }
 
 struct PassportWebEmailLoginPostResponse {
+    1: required User data
+
+    253: required i32            code
+    254: required string         msg
+}
+
+struct PassportWebUniqNameLoginPostRequest {
+    8: required string uniqName
+    9: optional string password
+}
+
+struct PassportWebUniqNameLoginPostResponse {
     1: required User data
 
     253: required i32            code
@@ -114,6 +143,8 @@ service PassportService {
     // Email account password login
     PassportWebEmailLoginPostResponse PassportWebEmailLoginPost(1: PassportWebEmailLoginPostRequest req) (api.post="/api/passport/web/email/login/")
 
+    // Email account password login
+    PassportWebUniqNameLoginPostResponse PassportWebUniqNameLoginPost(1: PassportWebUniqNameLoginPostRequest req) (api.post="/api/passport/web/uniqname/login/")
 
     // Reset password via email
     PassportWebEmailPasswordResetGetResponse PassportWebEmailPasswordResetGet(1: PassportWebEmailPasswordResetGetRequest req) (api.get="/api/passport/web/email/password/reset/")

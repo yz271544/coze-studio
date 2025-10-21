@@ -1,0 +1,37 @@
+### POST login with email
+POST http://{{host}}:{{port}}/api/passport/web/email/login
+Content-Type: application/json
+
+{
+  "email": "crazyLionLi@163.com",
+  "password": "qNgsqGw5@N$A%8Cf"
+}
+### Response 200
+
+HTTP/1.1 200 OK
+Server: hertz
+Date: Wed, 15 Oct 2025 02:42:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 641
+X-Log-Id: 0587206a-6fc1-4dea-91e4-aee4d47bc2df
+Set-Cookie: session_key=eyJpZCI6NzU2MTI3MzM4OTUwODE5ODQwMCwiY3JlYXRlZF9hdCI6IjIwMjUtMTAtMTVUMTA6NDI6MzAuMTMwNzA1NTM3KzA4OjAwIiwiZXhwaXJlc19hdCI6IjIwMjUtMTEtMTRUMTA6NDI6MzAuMTMwNzA1Njc5KzA4OjAwIn1HJ7Rdja1PdhPExhv34idJgbS9qAQtgFteTADr0P9ZsQ; max-age=2592000; domain=127.0.0.1:8888; path=/; HttpOnly; SameSite
+
+{
+  "data": {
+    "user_id_str": "7548018420504068096",
+    "name": "yz271544",
+    "user_unique_name": "yz271544",
+    "email": "yz271544@163.com",
+    "description": "",
+    "avatar_url": "http://localhost:9000/opencoze/default_icon/user_default_icon.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20251015%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251015T024230Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=75b4e8d8401c8ed906a3b1bfa835d00667c9a85e1ddf25f02ba56849d65eeaa4",
+    "screen_name": "yz271544",
+    "app_user_info": {
+      "user_unique_name": "yz271544"
+    },
+    "locale": "zh-CN",
+    "user_create_time": 1757409987
+  },
+  "code": 0,
+  "msg": ""
+}
+###

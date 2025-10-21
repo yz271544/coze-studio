@@ -59,7 +59,8 @@ func main() {
 	if err := application.Init(ctx); err != nil {
 		panic("InitializeInfra failed, err=" + err.Error())
 	}
-
+	logs.Infof("PORTAL_BASE_URL: %s, PORTAL_CLIENT_ID: %s, PORTAL_CLIENT_SECRET: %s",
+		os.Getenv("PORTAL_BASE_URL"), os.Getenv("PORTAL_CLIENT_ID"), os.Getenv("PORTAL_CLIENT_SECRET"))
 	asyncStartMinioProxyServer(ctx)
 	startHttpServer()
 }
@@ -103,7 +104,6 @@ func startHttpServer() {
 	s.Use(corsHandler)
 	s.Use(middleware.AccessLogMW())
 	s.Use(middleware.OpenapiAuthMW())
-	s.Use(middleware.PortalOAuth2AuthMW())
 	s.Use(middleware.SessionAuthMW())
 	s.Use(middleware.I18nMW()) // must after SessionAuthMW
 

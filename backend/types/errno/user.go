@@ -32,6 +32,8 @@ const (
 	ErrUserInvalidParamCode           = 700000006
 	ErrUserPermissionCode             = 700000007
 	ErrNotAllowedRegisterCode         = 700000008
+	ErrUserInfoNotExistCode           = 700000009
+	ErrInternalErrorCode              = 700009999
 )
 
 func init() {
@@ -82,4 +84,11 @@ func init() {
 		"authentication failed: {reason}",
 		code.WithAffectStability(false),
 	)
+
+	code.Register(
+		ErrInternalErrorCode,
+		"internal error: {msg}",
+		code.WithAffectStability(false),
+	)
+
 }

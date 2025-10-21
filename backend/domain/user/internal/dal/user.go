@@ -50,6 +50,19 @@ func (dao *UserDAO) GetUsersByEmail(ctx context.Context, email string) (*model.U
 	return user, true, err
 }
 
+func (dao *UserDAO) GetUsersByUniqName(ctx context.Context, uniqName string) (*model.User, bool, error) {
+	user, err := dao.query.User.WithContext(ctx).Where(dao.query.User.UniqueName.Eq(uniqName)).First()
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, false, nil
+	}
+
+	if err != nil {
+		return nil, false, err
+	}
+
+	return user, true, err
+}
+
 func (dao *UserDAO) UpdateSessionKey(ctx context.Context, userID int64, sessionKey string) error {
 	_, err := dao.query.User.WithContext(ctx).Where(
 		dao.query.User.ID.Eq(userID),

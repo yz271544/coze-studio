@@ -1,0 +1,43 @@
+### POST /auth/oauth2/token
+POST http://{{host}}:{{port}}/sxzs-portal/auth/oauth2/token?grant_type=authorization_code&code=0eu9MDWioYDRsxt6MEanfVzLWFPgJcT3vlC73jZ0UR1CSO0G2MyZiUzz1MTh
+Content-Type: application/json
+Authorization: Basic NDZhOTUxYTczY2VlY2MwOTJmYmQzODFkM2VkMWE1YjE6Y296ZWx5bmRvbg==
+
+> {%
+    client.global.set("access_token", response.body.access_token)
+%}
+### Response success
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Fri, 17 Oct 2025 10:50:24 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+
+{
+  "code": 200,
+  "msg": "ok",
+  "data": null,
+  "token_type": "bearer",
+  "access_token": "KH3QHnh4IZYnv3raPokYxNPRzeJ5kum9qWsq51ctYtPt5J0VPeMgKDT5egDE",
+  "refresh_token": "kn65m4LTMV1zoURTsbNDmDcZaUh50C9DNqaXHNVDs6iNniWbNkedShddZgkz",
+  "expires_in": 1799,
+  "refresh_expires_in": 3599,
+  "client_id": "46a951a73ceecc092fbd381d3ed1a5b1",
+  "scope": ""
+}
+### Response failed
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Thu, 16 Oct 2025 01:28:30 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+
+{
+  "code": 500,
+  "msg": "无效 code: 6sLYJNkUc8dvrr0fhmIxkgq5Zsb2kXWHtzvSgkV6G8tU8Ba8dZwXUBQw2Wk0",
+  "data": null
+}
+### NDZhOTUxYTczY2VlY2MwOTJmYmQzODFkM2VkMWE1YjE6NDZhOTUxYTczY2VlY2MwOTJmYmQzODFkM2VkMWE1YjE=
+###

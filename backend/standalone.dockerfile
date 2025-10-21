@@ -3,11 +3,20 @@ FROM golang:1.24-alpine AS builder
 
 WORKDIR /app
 
+RUN echo "https://mirrors.tuna.tsinghua.edu.cn/alpine/v3.22/main" > /etc/apk/repositories && \
+    echo "https://mirrors.tuna.tsinghua.edu.cn/alpine/v3.22/community" >> /etc/apk/repositories && \
+    echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/main" >> /etc/apk/repositories && \
+    echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/community" >> /etc/apk/repositories
 # Install build dependencies for Go
+RUN apk update
 RUN apk add --no-cache git gcc libc-dev
 
 # Copy go.mod and go.sum first to leverage Docker cache
 COPY backend/go.mod backend/go.sum ./
+ENV G_MIRROR=https://golang.google.cn/dl/
+ENV GOPROXY=https://goproxy.cn,https://mirrors.aliyun.com/goproxy/,https://yz271544:UbFWoA20KLRShpM@goproxy.io,direct
+ENV GO111MODULE="on"
+
 RUN go mod download
 
 # Copy the entire backend source code
@@ -22,6 +31,11 @@ FROM alpine:3.22.0
 
 WORKDIR /app
 
+RUN echo "https://mirrors.tuna.tsinghua.edu.cn/alpine/v3.22/main" > /etc/apk/repositories && \
+    echo "https://mirrors.tuna.tsinghua.edu.cn/alpine/v3.22/community" >> /etc/apk/repositories && \
+    echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/main" >> /etc/apk/repositories && \
+    echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/community" >> /etc/apk/repositories \
+RUN apk update
 # Install runtime dependencies for Go app and base for Python
 # pax-utils for scanelf, python3 for running Python, python3-dev for headers/shared libs
 # bind-tools for nslookup etc., file for debugging file types

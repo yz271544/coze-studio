@@ -23,8 +23,10 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"os"
 	"time"
 
+	"github.com/coze-dev/coze-studio/backend/pkg/encrypt"
 	"gorm.io/gorm"
 
 	"github.com/coze-dev/coze-studio/backend/domain/openauth/openapiauth/entity"
@@ -51,8 +53,8 @@ func (a *ApiKeyDAO) Create(ctx context.Context, do *entity.CreateApiKey) (*entit
 	if err != nil {
 		return nil, err
 	}
-	originApiKey, md5Key := a.getAPIKey(poData.ID)
-	poData.APIKey = md5Key
+	originApiKey, aesEncryptApiKey := a.encryptAesAPIKey(poData.ID)
+	poData.APIKey = aesEncryptApiKey
 	err = a.dbQuery.APIKey.WithContext(ctx).Create(poData)
 	if err != nil {
 		return nil, err
@@ -97,6 +99,34 @@ func (a *ApiKeyDAO) getAPIKey(id int64) (string, string) {
 	return apiKey, md5Key
 }
 
+func (a *ApiKeyDAO) encryptAesAPIKey(id int64) (string, string) {
+	hash := sha256.Sum256([]byte(fmt.Sprintf("%d", id)))
+	apiKey := "pat_" + hex.EncodeToString(hash[:])
+	apiKeyAesSeed := os.Getenv("API_KEY_ENCRYPT_SEED")
+	if apiKeyAesSeed == "" {
+		return "", ""
+	}
+	aesKey := encrypt.GenerateAESKeyFromCustomString(apiKeyAesSeed)
+	aesEncryptApiKey, err := encrypt.AesEncrypt([]byte(apiKey), aesKey)
+	if err != nil {
+		return "", ""
+	}
+	return apiKey, aesEncryptApiKey
+}
+
+func (a *ApiKeyDAO) decryptAesAPIKey(aesEncryptApiKey string) string {
+	apiKeyAesSeed := os.Getenv("API_KEY_ENCRYPT_SEED")
+	if apiKeyAesSeed == "" {
+		return ""
+	}
+	aesKey := encrypt.GenerateAESKeyFromCustomString(apiKeyAesSeed)
+	apiKey, err := encrypt.AesDecrypt(aesEncryptApiKey, aesKey)
+	if err != nil {
+		return ""
+	}
+	return apiKey
+}
+
 func (a *ApiKeyDAO) Delete(ctx context.Context, id int64, userID int64) error {
 	_, err := a.dbQuery.APIKey.WithContext(ctx).Where(a.dbQuery.APIKey.ID.Eq(id)).Where(a.dbQuery.APIKey.UserID.Eq(userID)).Delete()
 	return err
@@ -111,6 +141,8 @@ func (a *ApiKeyDAO) Get(ctx context.Context, id int64) (*model.APIKey, error) {
 	if err != nil {
 		return nil, err
 	}
+	aesDecryptApiKey := a.decryptAesAPIKey(apikey.APIKey)
+	apikey.APIKey = aesDecryptApiKey
 	return apikey, nil
 }
 

@@ -1,0 +1,18 @@
+### GET passport logout
+GET http://{{host}}:{{port}}/api/passport/web/logout/
+Cookie: session_key=eyJpZCI6NzU2MzIwNzA5NzEyMzM0MDI4OCwiY3JlYXRlZF9hdCI6IjIwMjUtMTAtMjBUMTU6NDY6MTYuNTI0NTA1MjgzKzA4OjAwIiwiZXhwaXJlc19hdCI6IjIwMjUtMTEtMTlUMTU6NDY6MTYuNTI0NTA1Mzk5KzA4OjAwIn1i59eaLuSq6zXt1LJFT8rPGvrVt14s6hDGl5pWXo0mOA
+
+### Response success
+HTTP/1.1 200 OK
+Server: hertz
+Date: Sat, 18 Oct 2025 15:05:01 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 37
+X-Log-Id: 64fc9784-be88-4b43-b064-b5a000fcf89f
+
+{
+  "redirect_url": "",
+  "code": 0,
+  "msg": ""
+}
+###

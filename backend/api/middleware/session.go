@@ -35,6 +35,8 @@ import (
 var noNeedSessionCheckPath = map[string]bool{
 	"/api/passport/web/email/login/":       true,
 	"/api/passport/web/email/register/v2/": true,
+	"/api/oauth2/token":                    true,
+	"/api/oauth2/logout":                   true,
 }
 
 func SessionAuthMW() app.HandlerFunc {
@@ -52,7 +54,7 @@ func SessionAuthMW() app.HandlerFunc {
 
 		s := ctx.Cookie(entity.SessionKey)
 		if len(s) == 0 {
-			logs.Errorf("[SessionAuthMW] session id is nil")
+			logs.Errorf("[SessionAuthMW] session id is nil, path: %s", string(ctx.GetRequest().URI().Path()))
 			httputil.InternalError(c, ctx,
 				errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", "missing session_key in cookie")))
 			return

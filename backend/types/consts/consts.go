@@ -70,9 +70,11 @@ const (
 	WebSDKConnectorID = int64(999)
 	APIConnectorID    = int64(1024)
 
-	SessionDataKeyInCtx    = "session_data_key_in_ctx"
-	OpenapiAuthKeyInCtx    = "openapi_auth_key_in_ctx"
-	PortalUserInfoKeyInCtx = "portal_user_info_key_in_ctx"
+	SessionDataKeyInCtx = "session_data_key_in_ctx"
+	OpenapiAuthKeyInCtx = "openapi_auth_key_in_ctx"
+
+	PortalSessionKeyPrefix  = "coze_portal_session_key:"
+	PortalAccessTokenPrefix = "coze_portal_access_token:"
 
 	CodeRunnerType           = "CODE_RUNNER_TYPE"
 	CodeRunnerAllowEnv       = "CODE_RUNNER_ALLOW_ENV"
@@ -131,4 +133,8 @@ const (
 const (
 	DisableUserRegistration = "DISABLE_USER_REGISTRATION"
 	AllowRegistrationEmail  = "ALLOW_REGISTRATION_EMAIL"
+)
+
+const (
+	DefaultPasswordForUniqNameRegister = "DEFAULT_PASSWORD_FOR_UNIQ_NAME_REGISTER"
 )

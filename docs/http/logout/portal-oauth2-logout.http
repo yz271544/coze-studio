@@ -1,0 +1,6 @@
+### GET portal oath2 token exchange
+GET http://{{host}}:{{port}}/api/oauth2/logout?access_token=zmZ2dE1SPnY2KPXib0gwfQsmDmFSHKI6q2wxbILedyDtxYG0glDSKlq7XwXH
+
+### Response success
+
+###
