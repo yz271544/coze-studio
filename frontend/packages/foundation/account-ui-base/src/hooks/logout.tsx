@@ -17,9 +17,9 @@
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 
+import { logout } from '@coze-foundation/account-adapter';
 import { I18n } from '@coze-arch/i18n';
 import { Modal } from '@coze-arch/coze-design';
-import { logout } from '@coze-foundation/account-adapter';
 
 export interface UseLogoutReturnType {
   open: () => void;
@@ -39,9 +39,13 @@ export const useLogout = (): UseLogoutReturnType => {
       centered
       onOk={async () => {
         await logout();
-        setVisible(false);
-        // Jump to root path
-        navigate('/');
+
+        if (IS_PORTAL_SINGLE_POINT) {
+          window.open(PORTAL_URL, '_self');
+        } else {
+          // Jump to root path
+          navigate('/');
+        }
       }}
       onCancel={() => {
         setVisible(false);

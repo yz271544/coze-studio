@@ -48,7 +48,7 @@ export const CommonFormParams: FC<{
   const dataOptionsList = getExpirationOptions();
 
   const doCopyAsync = useMemoizedFn(() => {
-    const targetKey = patPermission?.personal_access_token?.expire_at;
+    const targetKey = patPermission?.token;
     if (targetKey) {
       doCopy(targetKey);
     }
@@ -128,7 +128,7 @@ export const CommonFormParams: FC<{
                   className={styles['key-text']}
                   ellipsis={{ rows: 1 }}
                 >
-                  {patPermission?.personal_access_token?.expire_at}
+                  {patPermission?.token}
                 </Typography.Paragraph>
                 <Tooltip content={I18n.t('Copy')}>
                   <IconCozCopy className={styles.icon} onClick={doCopyAsync} />
