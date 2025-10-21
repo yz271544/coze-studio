@@ -15,6 +15,7 @@
  */
 
 import { features } from './features';
+import { customize } from './customize';
 import { configs } from './configs';
 import { base } from './base';
 
@@ -22,6 +23,7 @@ const envs = {
   ...base,
   ...configs,
   ...features,
+  ...customize,
 };
 
 const COMMON_NULLABLE_VARS = ['CUSTOM_ENV_NAME', 'OUTER_CDN'];

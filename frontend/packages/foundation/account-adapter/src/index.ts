@@ -16,6 +16,7 @@
 
 export {
   getUserInfo,
+  getAuthCode,
   getLoginStatus,
   resetUserStore,
   setUserInfo,

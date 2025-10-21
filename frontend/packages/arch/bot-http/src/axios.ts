@@ -58,6 +58,16 @@ axiosInstance.interceptors.response.use(
     // Added interface return message field
     const { code, msg, message } = data;
 
+    console.log('==response.config.url;', response.config.url);
+    if (
+      IS_PORTAL_SINGLE_POINT &&
+      response.config.url?.includes('/api/oauth2/token') &&
+      code !== 0
+    ) {
+      window.open(PORTAL_URL, '_self');
+      return response;
+    }
+
     if (code !== 0) {
       const apiError = new ApiError(String(code), message ?? msg, response);
 

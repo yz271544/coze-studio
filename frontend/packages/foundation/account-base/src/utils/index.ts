@@ -27,6 +27,22 @@ import { useUserStore } from '../store/user';
 export const getUserInfo = () => useUserStore.getState().userInfo;
 
 /**
+ * AuthCode
+ * @returns getAuthCode
+ */
+export const getAuthCode = () => {
+  const codeInStore = useUserStore.getState().portalPointCode;
+  if (codeInStore) {
+    return codeInStore || '';
+  }
+  if (typeof window !== 'undefined') {
+    const code = new URLSearchParams(window.location.search).get('code');
+    return code || '';
+  }
+  return '';
+};
+
+/**
  * Get login status
  * @returns LoginStatus
  */

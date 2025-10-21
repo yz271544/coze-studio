@@ -15,8 +15,10 @@
  */
 
 import { type FC, useState } from 'react';
+import { useEffect } from 'react';
 
 import { CozeBrand } from '@coze-studio/components/coze-brand';
+import { getAuthCode } from '@coze-foundation/account-adapter';
 import { I18n } from '@coze-arch/i18n';
 import { Button, Form } from '@coze-arch/coze-design';
 import { SignFrame, SignPanel } from '@coze-arch/bot-semi';
@@ -30,11 +32,20 @@ export const LoginPage: FC = () => {
   const [hasError, setHasError] = useState(false);
 
   // const { login, register, loginLoading, registerLoading } = useLoginService({
-  const { login, loginLoading, registerLoading } = useLoginService({
-    email,
-    password,
-  });
-
+  const portalPointCode = getAuthCode() || '';
+  const { login, loginLoading, registerLoading, loginPortal } = useLoginService(
+    {
+      email,
+      password,
+      code: portalPointCode,
+    },
+  );
+  useEffect(() => {
+    //if (IS_PORTAL_SINGLE_POINT && portalPointCode) {
+    if (IS_PORTAL_SINGLE_POINT) {
+      loginPortal();
+    }
+  }, []);
   const submitDisabled = !email || !password || hasError;
 
   return (
@@ -45,78 +56,80 @@ export const LoginPage: FC = () => {
           <div className="text-[24px] font-medium coze-fg-plug leading-[36px] mt-[32px]">
             {I18n.t('open_source_login_welcome')}
           </div>
-          <div className="mt-[64px] w-[320px] flex flex-col items-stretch [&_.semi-input-wrapper]:overflow-hidden">
-            <Form
-              onErrorChange={errors => {
-                setHasError(Object.keys(errors).length > 0);
-              }}
-            >
-              <Form.Input
-                data-testid="login.input.email"
-                noLabel
-                type="email"
-                field="email"
-                rules={[
-                  {
-                    required: true,
-                    message: I18n.t('open_source_login_placeholder_email'),
-                  },
-                  {
-                    pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                    message: I18n.t('open_source_login_placeholder_email'),
-                  },
-                ]}
-                onChange={newVal => {
-                  setEmail(newVal);
+          {!IS_PORTAL_SINGLE_POINT && (
+            <div className="mt-[64px] w-[320px] flex flex-col items-stretch [&_.semi-input-wrapper]:overflow-hidden">
+              <Form
+                onErrorChange={errors => {
+                  setHasError(Object.keys(errors).length > 0);
                 }}
-                placeholder={I18n.t('open_source_login_placeholder_email')}
-              />
-              <Form.Input
-                data-testid="login.input.password"
-                noLabel
-                rules={[
-                  {
-                    required: true,
-                    message: I18n.t('open_source_login_placeholder_password'),
-                  },
-                ]}
-                field="password"
-                type="password"
-                onChange={setPassword}
-                placeholder={I18n.t('open_source_login_placeholder_password')}
-              />
-            </Form>
-            <Button
-              data-testid="login.button.login"
-              className="mt-[12px]"
-              disabled={submitDisabled || registerLoading}
-              onClick={login}
-              loading={loginLoading}
-              color="hgltplus"
-            >
-              {I18n.t('login_button_text')}
-            </Button>
-            {/* <Button
-              data-testid="login.button.signup"
-              className="mt-[20px]"
-              disabled={submitDisabled || loginLoading}
-              onClick={register}
-              loading={registerLoading}
-              color="primary"
-            >
-              {I18n.t('register')}
-            </Button> */}
-            {/* <div className="mt-[12px] flex justify-center">
-              <a
-                data-testid="login.link.terms"
-                href="https://github.com/coze-dev/coze-studio?tab=Apache-2.0-1-ov-file"
-                target="_blank"
-                className="no-underline coz-fg-hglt"
               >
-                {I18n.t('open_source_terms_linkname')}
-              </a>
-            </div> */}
-          </div>
+                <Form.Input
+                  data-testid="login.input.email"
+                  noLabel
+                  type="email"
+                  field="email"
+                  rules={[
+                    {
+                      required: true,
+                      message: I18n.t('open_source_login_placeholder_email'),
+                    },
+                    {
+                      pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                      message: I18n.t('open_source_login_placeholder_email'),
+                    },
+                  ]}
+                  onChange={newVal => {
+                    setEmail(newVal);
+                  }}
+                  placeholder={I18n.t('open_source_login_placeholder_email')}
+                />
+                <Form.Input
+                  data-testid="login.input.password"
+                  noLabel
+                  rules={[
+                    {
+                      required: true,
+                      message: I18n.t('open_source_login_placeholder_password'),
+                    },
+                  ]}
+                  field="password"
+                  type="password"
+                  onChange={setPassword}
+                  placeholder={I18n.t('open_source_login_placeholder_password')}
+                />
+              </Form>
+              <Button
+                data-testid="login.button.login"
+                className="mt-[12px]"
+                disabled={submitDisabled || registerLoading}
+                onClick={login}
+                loading={loginLoading}
+                color="hgltplus"
+              >
+                {I18n.t('login_button_text')}
+              </Button>
+              {/* <Button
+                data-testid="login.button.signup"
+                className="mt-[20px]"
+                disabled={submitDisabled || loginLoading}
+                onClick={register}
+                loading={registerLoading}
+                color="primary"
+              >
+                {I18n.t('register')}
+              </Button>
+              <div className="mt-[12px] flex justify-center">
+                <a
+                  data-testid="login.link.terms"
+                  href="https://github.com/coze-dev/coze-studio?tab=Apache-2.0-1-ov-file"
+                  target="_blank"
+                  className="no-underline coz-fg-hglt"
+                >
+                  {I18n.t('open_source_terms_linkname')}
+                </a>
+              </div> */}
+            </div>
+          )}
         </div>
       </SignPanel>
     </SignFrame>
