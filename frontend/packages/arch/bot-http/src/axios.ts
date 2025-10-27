@@ -64,7 +64,11 @@ axiosInstance.interceptors.response.use(
       response.config.url?.includes('/api/oauth2/token') &&
       code !== 0
     ) {
-      window.open(PORTAL_URL, '_self');
+      //window.open(PORTAL_URL, '_self');
+      window.parent.postMessage(
+        { type: 'LOGOUT_FROM_COZE', desc: 'coze登出同步门户' },
+        PORTAL_URL, // 明确指定门户系统的域名
+      );
       return response;
     }
 

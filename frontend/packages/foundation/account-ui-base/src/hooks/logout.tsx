@@ -41,7 +41,11 @@ export const useLogout = (): UseLogoutReturnType => {
         await logout();
 
         if (IS_PORTAL_SINGLE_POINT) {
-          window.open(PORTAL_URL, '_self');
+          //window.open(PORTAL_URL, '_self');
+          window.parent.postMessage(
+            { type: 'LOGOUT_FROM_COZE', desc: 'coze登出同步门户' },
+            PORTAL_URL, // 明确指定门户系统的域名
+          );
         } else {
           // Jump to root path
           navigate('/');
