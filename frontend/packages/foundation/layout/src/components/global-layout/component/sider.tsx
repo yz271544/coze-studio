@@ -25,6 +25,7 @@ import { type LayoutProps } from '../types';
 import { SubMenu } from './sub-menu';
 import { GLobalLayoutMenuItem } from './menu-item';
 import { GlobalLayoutActionBtn } from './action-btn';
+import styles from '../side-sheet.module.less';
 
 const siderStyle = classNames(
   'relative',
@@ -63,7 +64,10 @@ export const GlobalLayoutSider: FC<Omit<LayoutProps, 'hasSider'>> = ({
         >
           <IconMenuLogo
             onClick={onClickLogo}
-            className="cursor-pointer w-[40px] h-[40px]"
+            className={classNames(
+              'w-[40px] h-[40px]',
+              styles['cursor-pointer'],
+            )}
           />
           <div className="mt-[16px]">
             {actions?.map((action, index) => (

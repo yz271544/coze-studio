@@ -30,6 +30,7 @@ export interface UserStoreState {
   userInfo: UserInfo | null;
   userAuthInfos: UserAuthInfo[];
   userLabel: UserLabel | null;
+  portalPointCode: string | null;
 }
 
 export interface UserStoreAction {
@@ -45,36 +46,48 @@ export const defaultState: UserStoreState = {
   hasError: false,
   userAuthInfos: [],
   userLabel: null,
+  portalPointCode: null,
 };
 
 export const useUserStore = create<UserStoreState & UserStoreAction>()(
   devtools(
-    subscribeWithSelector((set, get) => ({
-      ...defaultState,
-      reset: () => {
-        set({ ...defaultState, isSettled: true });
-      },
-      setIsSettled: isSettled => {
-        set({
-          isSettled,
-        });
-      },
-      setUserInfo: (userInfo: UserInfo | null) => {
-        if (
-          userInfo?.user_id_str &&
-          userInfo?.user_id_str !== get().userInfo?.user_id_str
-        ) {
-          fetchUserLabel(userInfo?.user_id_str);
-        }
-        set({
-          userInfo,
-        });
-      },
-      getUserAuthInfos: async () => {
-        const { data = [] } = await DeveloperApi.GetUserAuthList();
-        set({ userAuthInfos: data });
-      },
-    })),
+    subscribeWithSelector((set, get) => {
+      const initialAuthCode =
+        typeof window !== 'undefined' && window.location?.pathname === '/'
+          ? new URLSearchParams(window.location.search).get('code')
+          : null;
+      return {
+        ...defaultState,
+        portalPointCode: initialAuthCode,
+        reset: () => {
+          set({
+            ...defaultState,
+            isSettled: true,
+            portalPointCode: get().portalPointCode,
+          });
+        },
+        setIsSettled: isSettled => {
+          set({
+            isSettled,
+          });
+        },
+        setUserInfo: (userInfo: UserInfo | null) => {
+          if (
+            userInfo?.user_id_str &&
+            userInfo?.user_id_str !== get().userInfo?.user_id_str
+          ) {
+            fetchUserLabel(userInfo?.user_id_str);
+          }
+          set({
+            userInfo,
+          });
+        },
+        getUserAuthInfos: async () => {
+          const { data = [] } = await DeveloperApi.GetUserAuthList();
+          set({ userAuthInfos: data });
+        },
+      };
+    }),
     {
       enabled: IS_DEV_MODE,
       name: 'botStudio.userStore',

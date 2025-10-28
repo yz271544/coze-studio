@@ -28,15 +28,30 @@ import {
 export const useLoginService = ({
   email,
   password,
+  code,
 }: {
   email: string;
   password: string;
+  code: string;
 }) => {
   const loginService = useRequest(
     async () => {
       const res = (await passport.PassportWebEmailLoginPost({
         email,
         password,
+      })) as unknown as { data: UserInfo };
+      return res.data;
+    },
+    {
+      manual: true,
+      onSuccess: setUserInfo,
+    },
+  );
+
+  const loginPortalService = useRequest(
+    async () => {
+      const res = (await passport.PassportWebPortalLoginGet({
+        code,
       })) as unknown as { data: UserInfo };
       return res.data;
     },
@@ -71,6 +86,7 @@ export const useLoginService = ({
 
   return {
     login: loginService.run,
+    loginPortal: loginPortalService.run,
     register: registerService.run,
     loginLoading: loginService.loading,
     registerLoading: registerService.loading,

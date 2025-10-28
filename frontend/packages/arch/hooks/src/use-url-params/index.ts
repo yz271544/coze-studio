@@ -23,11 +23,13 @@ import {
   useCallback,
   useRef,
 } from 'react';
+
 import queryString, {
   type ParseOptions,
   type StringifyOptions,
 } from 'query-string';
 import { omit as _omit } from 'lodash-es';
+
 import useBoolean from '../use-boolean';
 
 export interface ReturnValue<T> {

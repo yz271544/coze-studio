@@ -16,8 +16,18 @@
 
 import { type FC, useState } from 'react';
 
+import copy from 'copy-to-clipboard';
+import { useMemoizedFn } from 'ahooks';
 import { I18n } from '@coze-arch/i18n';
-import { Form, Input } from '@coze-arch/coze-design';
+import { IconCozCopy } from '@coze-arch/coze-design/icons';
+import {
+  Form,
+  Input,
+  Space,
+  Tooltip,
+  Typography,
+} from '@coze-arch/coze-design';
+import { Toast } from '@coze-arch/bot-semi';
 import { type GetPersonalAccessTokenAndPermissionResponseData } from '@coze-arch/bot-api/pat_permission_api';
 
 import {
@@ -37,6 +47,22 @@ export const CommonFormParams: FC<{
   const [durationDay, setDurationDay] = useState<ExpirationDate>();
   const dataOptionsList = getExpirationOptions();
 
+  const doCopyAsync = useMemoizedFn(() => {
+    const targetKey = patPermission?.token;
+    if (targetKey) {
+      doCopy(targetKey);
+    }
+  });
+  const doCopy = useMemoizedFn(targetText => {
+    const res = copy(targetText);
+    if (!res) {
+      throw new Error('custom error');
+    }
+    Toast.success({
+      content: I18n.t('token_copied_1'),
+      showClose: false,
+    });
+  });
   return (
     <>
       <Form.Input
@@ -84,16 +110,32 @@ export const CommonFormParams: FC<{
             </div>
           </>
         ) : (
-          <Input
-            disabled
-            value={
-              patPermission?.personal_access_token?.expire_at
-                ? getExpirationTime(
-                    patPermission?.personal_access_token?.expire_at as number,
-                  )
-                : ''
-            }
-          />
+          <div>
+            <Input
+              disabled
+              value={
+                patPermission?.personal_access_token?.expire_at
+                  ? getExpirationTime(
+                      patPermission?.personal_access_token?.expire_at as number,
+                    )
+                  : ''
+              }
+            />
+            <div>
+              <p className={styles['title-text']}>{I18n.t('token_key_1')}</p>
+              <Space spacing={4} className={styles.sp}>
+                <Typography.Paragraph
+                  className={styles['key-text']}
+                  ellipsis={{ rows: 1 }}
+                >
+                  {patPermission?.token}
+                </Typography.Paragraph>
+                <Tooltip content={I18n.t('Copy')}>
+                  <IconCozCopy className={styles.icon} onClick={doCopyAsync} />
+                </Tooltip>
+              </Space>
+            </div>
+          </div>
         )}
       </Form.Slot>
     </>

@@ -322,7 +322,7 @@ import { ReactComponent as SvgIconMenuSocialMedia } from './assets/icons/icon-me
 import { ReactComponent as SvgIconMenuSocialMediaYoutube } from './assets/icons/icon-menu-social-media-youtube.svg';
 import { ReactComponent as SvgIconMenuSocialMediaX } from './assets/icons/icon-menu-social-media-x.svg';
 import { ReactComponent as SvgIconBotMenuPlus } from './assets/icons/icon-menu-plus.svg';
-import { ReactComponent as SvgIconBotMenuLogo } from './assets/icons/icon-menu-logo.svg';
+import { ReactComponent as SvgIconBotMenuLogo } from './assets/icons/icon-menu-logo.svg'; //png
 import { ReactComponent as SvgIconBotMenuLogoText } from './assets/icons/icon-menu-logo-text.svg';
 import { ReactComponent as SvgIconBotMenuLogoTextCN } from './assets/icons/icon-menu-logo-text-cn.svg';
 import { ReactComponent as SvgIconMenuFeedback } from './assets/icons/icon-menu-feedback.svg';
@@ -539,7 +539,7 @@ import { ReactComponent as SvgBrandEnBlackRow } from './assets/brand-en-black-ro
 import { ReactComponent as SvgBrandEnBlackColumn } from './assets/brand-en-black-column.svg';
 import { ReactComponent as SvgBrandCnWhiteRow } from './assets/brand-cn-white-row.svg';
 import { ReactComponent as SvgBrandCnWhiteColumn } from './assets/brand-cn-white-column.svg';
-import { ReactComponent as SvgBrandCnBlackRow } from './assets/brand-cn-black-row.svg';
+import { ReactComponent as SvgBrandCnBlackRow } from './assets/brand-cn-black-row.svg'; // svg
 import { ReactComponent as SvgBrandCnBlackColumn } from './assets/brand-cn-black-column.svg';
 import { ReactComponent as SvgBotIcon } from './assets/bot-icon.svg';
 

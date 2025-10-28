@@ -58,6 +58,20 @@ axiosInstance.interceptors.response.use(
     // Added interface return message field
     const { code, msg, message } = data;
 
+    console.log('==response.config.url;', response.config.url);
+    if (
+      IS_PORTAL_SINGLE_POINT &&
+      response.config.url?.includes('/api/oauth2/token') &&
+      code !== 0
+    ) {
+      //window.open(PORTAL_URL, '_self');
+      window.parent.postMessage(
+        { type: 'LOGOUT_FROM_COZE', desc: 'coze登出同步门户' },
+        PORTAL_URL, // 明确指定门户系统的域名
+      );
+      return response;
+    }
+
     if (code !== 0) {
       const apiError = new ApiError(String(code), message ?? msg, response);
 

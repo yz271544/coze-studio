@@ -14,7 +14,8 @@
  * limitations under the License.
  */
 
-import React, { useCallback } from 'react';
+// import React, { useCallback } from 'react';
+import React from 'react';
 
 import {
   useIDEService,
@@ -23,8 +24,9 @@ import {
   Command,
 } from '@coze-project-ide/framework';
 import { I18n } from '@coze-arch/i18n';
-import { IconCozDocument } from '@coze-arch/coze-design/icons';
-import { Image, Button } from '@coze-arch/coze-design';
+//import { IconCozDocument } from '@coze-arch/coze-design/icons';
+//import { Image, Button } from '@coze-arch/coze-design';
+import { Image } from '@coze-arch/coze-design';
 
 import EnWorkflowFrame from '@/assets/en-workflow-frame.png';
 import EnUIBuilderFrame from '@/assets/en-ui-builder-frame.png';
@@ -60,15 +62,15 @@ export const WidgetDefaultRenderer = () => {
       keybinding: shortcutsService.getShortcutByCommandId(shortcut.commandId),
     }));
 
-  const handleWorkflowDoc = useCallback(() => {
-    window.open('/docs/guides/build_project_in_projectide');
-  }, []);
-  const handleUIBuilderDoc = useCallback(() => {
-    window.open('/docs/guides/build_ui_interface');
-  }, []);
-  const handleDatabaseDoc = useCallback(() => {
-    window.open('/docs/guides/add_resources_to_project');
-  }, []);
+  // const handleWorkflowDoc = useCallback(() => {
+  //   window.open('/docs/guides/build_project_in_projectide');
+  // }, []);
+  // const handleUIBuilderDoc = useCallback(() => {
+  //   window.open('/docs/guides/build_ui_interface');
+  // }, []);
+  // const handleDatabaseDoc = useCallback(() => {
+  //   window.open('/docs/guides/add_resources_to_project');
+  // }, []);
 
   return (
     <div className={styles['default-container']}>
@@ -96,14 +98,14 @@ export const WidgetDefaultRenderer = () => {
           <div className={styles['gallery-description']}>
             {I18n.t('project_ide_welcome_workflow_describe')}
           </div>
-          <Button
+          {/* <Button
             className={styles['doc-search']}
             icon={<IconCozDocument />}
             color="primary"
             onClick={handleWorkflowDoc}
           >
             {I18n.t('project_ide_view_document')}
-          </Button>
+          </Button> */}
         </div>
         {IS_OVERSEA || IS_OPEN_SOURCE ? null : (
           <div className={styles['gallery-block']}>
@@ -119,14 +121,14 @@ export const WidgetDefaultRenderer = () => {
             <div className={styles['gallery-description']}>
               {I18n.t('project_ide_welcome_ui_builder_describe')}
             </div>
-            <Button
+            {/* <Button
               className={styles['doc-search']}
               icon={<IconCozDocument />}
               color="primary"
               onClick={handleUIBuilderDoc}
             >
               {I18n.t('project_ide_view_document')}
-            </Button>
+            </Button> */}
           </div>
         )}
         <div className={styles['gallery-block']}>
@@ -142,14 +144,14 @@ export const WidgetDefaultRenderer = () => {
           <div className={styles['gallery-description']}>
             {I18n.t('project_ide_welcome_db_describ')}
           </div>
-          <Button
+          {/* <Button
             className={styles['doc-search']}
             icon={<IconCozDocument />}
             color="primary"
             onClick={handleDatabaseDoc}
           >
             {I18n.t('project_ide_view_document')}
-          </Button>
+          </Button> */}
         </div>
       </div>
       <div className={styles['shortcuts-list']}>

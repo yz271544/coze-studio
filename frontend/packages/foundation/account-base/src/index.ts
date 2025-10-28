@@ -36,6 +36,7 @@ export { useSyncLocalStorageUid } from './hooks/use-sync-local-storage-uid';
 // common utils
 export {
   getUserInfo,
+  getAuthCode,
   getUserLabel,
   getLoginStatus,
   resetUserStore,

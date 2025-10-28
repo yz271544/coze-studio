@@ -21,18 +21,20 @@ import { GlobalLayout } from '@coze-foundation/layout';
 import { useCreateBotAction } from '@coze-foundation/global';
 import { RequireAuthContainer } from '@coze-foundation/account-ui-adapter';
 import { I18n } from '@coze-arch/i18n';
-import { useRouteConfig } from '@coze-arch/bot-hooks';
 import {
   IconCozPlusCircle,
   IconCozWorkspace,
   IconCozWorkspaceFill,
   IconCozCompass,
   IconCozCompassFill,
-  IconCozDocument,
+  //IconCozDocument,
+  IconCozSetting,
 } from '@coze-arch/coze-design/icons';
+import { useRouteConfig } from '@coze-arch/bot-hooks';
 
-import { AccountDropdown } from '../account-dropdown';
 import { useHasSider } from './hooks/use-has-sider';
+import { useAccountSettings } from '../account-dropdown/account-settings';
+import { AccountDropdown } from '../account-dropdown';
 
 export const GlobalLayoutComposed: FC<PropsWithChildren> = ({ children }) => {
   const config = useRouteConfig();
@@ -42,6 +44,9 @@ export const GlobalLayoutComposed: FC<PropsWithChildren> = ({ children }) => {
   const { createBot, createBotModal } = useCreateBotAction({
     currentSpaceId: space_id,
   });
+
+  const { node: accountSettingsNode, open: openAccountSettings } =
+    useAccountSettings();
 
   return (
     <RequireAuthContainer
@@ -77,11 +82,13 @@ export const GlobalLayoutComposed: FC<PropsWithChildren> = ({ children }) => {
         ]}
         extras={[
           {
-            icon: <IconCozDocument />,
-            tooltip: I18n.t('menu_documents'),
+            //icon: <IconCozDocument />,
+            icon: <IconCozSetting />,
+            tooltip: I18n.t('profile_settings'),
             onClick: () => {
               // cp-disable-next-line
-              window.open('https://www.coze.cn/open/docs/guides');
+              //window.open('https://www.coze.cn/open/docs/guides');
+              openAccountSettings('api-auth');
             },
             dataTestId: 'layout_document-button',
           },
@@ -90,6 +97,7 @@ export const GlobalLayoutComposed: FC<PropsWithChildren> = ({ children }) => {
       >
         {children}
         {createBotModal}
+        {accountSettingsNode}
       </GlobalLayout>
     </RequireAuthContainer>
   );
