@@ -125,7 +125,7 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 			if err != nil {
 				logs.CtxErrorf(ctx, "auto register user %v failed, err=%v", userInfo.UserInfo.UserName, err)
 				httputil.InternalError(ctx, c,
-					errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", "token validation failed")))
+					errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", "auto register user failed: "+err.Error())))
 				return
 			}
 			cozeUserInfo = passportRegResp.Data

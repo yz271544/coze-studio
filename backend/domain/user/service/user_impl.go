@@ -25,6 +25,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -300,6 +301,11 @@ func (u *userImpl) UpdateProfile(ctx context.Context, req *UpdateProfileRequest)
 }
 
 func (u *userImpl) Create(ctx context.Context, req *CreateUserRequest) (user *userEntity.User, err error) {
+	if req.Email == "" {
+		defaultEmailDomain := os.Getenv("DEFAULT_EMAIL_DOMAIN")
+		req.Email = req.UniqueName + defaultEmailDomain
+		logs.CtxWarnf(ctx, "email is empty, use default email domain, generated email: %s", req.Email)
+	}
 	exist, err := u.UserRepo.CheckEmailExist(ctx, req.Email)
 	if err != nil {
 		return nil, err
