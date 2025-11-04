@@ -53,8 +53,11 @@ export const useUserStore = create<UserStoreState & UserStoreAction>()(
   devtools(
     subscribeWithSelector((set, get) => {
       const initialAuthCode =
-        typeof window !== 'undefined' && window.location?.pathname === '/'
-          ? new URLSearchParams(window.location.search).get('code')
+        typeof window !== 'undefined'
+          ? // typeof window !== 'undefined' &&
+            // (window.location?.pathname === '/' ||
+            //   window.location?.pathname === '/JZLLM/sxcoze/') 应该可以 下次试试
+            new URLSearchParams(window.location.search).get('code')
           : null;
       return {
         ...defaultState,
