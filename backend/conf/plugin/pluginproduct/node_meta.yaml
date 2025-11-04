@@ -1,0 +1,1134 @@
+Batch:
+  id: 28
+  key: Batch
+  displaykey: Batch
+  name: 批处理
+  category: logic
+  color: '#00B2B2'
+  desc: 通过设定批量运行次数和逻辑，运行批处理体内的任务
+  iconurl: node_plugin_icons/icon-Batch-v2.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Batch
+  enusdescription: By setting the number of batch runs and logic, run the tasks in the batch body.
+  executablemeta:
+    iscomposite: true
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: true
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+Break:
+  id: 19
+  key: Break
+  displaykey: Break
+  name: 终止循环
+  category: logic
+  color: '#00B2B2'
+  desc: 用于立即终止当前所在的循环，跳出循环体
+  iconurl: node_plugin_icons/icon-Break-v2.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Break
+  enusdescription: Used to immediately terminate the current loop and jump out of the loop
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: false
+    postfillnil: false
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+ClearConversationHistory:
+  id: 38
+  key: ClearConversationHistory
+  displaykey: ""
+  name: 清空会话历史
+  category: conversation_history
+  color: '#F2B600'
+  desc: 用于清空会话历史，清空后LLM看到的会话历史为空
+  iconurl: node_plugin_icons/icon-Conversation-Delete.jpeg
+  supportbatch: false
+  disabled: false
+  enusname: Clear conversation history
+  enusdescription: Used to clear conversation history. After clearing, the conversation history visible to the LLM node will be empty.
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+CodeRunner:
+  id: 5
+  key: CodeRunner
+  displaykey: Code
+  name: 代码
+  category: logic
+  color: '#00B2B2'
+  desc: 编写代码，处理输入变量来生成返回值
+  iconurl: node_plugin_icons/icon-Code-v2.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Code
+  enusdescription: Write code to process input variables to generate return values.
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: true
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+Comment:
+  id: 31
+  key: ""
+  displaykey: ""
+  name: 注释
+  category: ""
+  color: ""
+  desc: comment_desc
+  iconurl: comment_icon
+  supportbatch: false
+  disabled: false
+  enusname: Comment
+  enusdescription: ""
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: false
+    postfillnil: false
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+Continue:
+  id: 29
+  key: Continue
+  displaykey: Continue
+  name: 继续循环
+  category: logic
+  color: '#00B2B2'
+  desc: 用于终止当前循环，执行下次循环
+  iconurl: node_plugin_icons/icon-Continue-v2.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Continue
+  enusdescription: Used to immediately terminate the current loop and execute next loop
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: false
+    postfillnil: false
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+ConversationDelete:
+  id: 52
+  key: ConversationDelete
+  displaykey: ""
+  name: 删除会话
+  category: conversation_management
+  color: '#F2B600'
+  desc: 用于删除会话
+  iconurl: node_plugin_icons/icon-删除会话.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Delete Conversation
+  enusdescription: Used to delete a conversation.
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+ConversationHistory:
+  id: 54
+  key: ConversationHistory
+  displaykey: ""
+  name: 查询会话历史
+  category: conversation_history
+  color: '#F2B600'
+  desc: 用于查询会话历史，返回LLM可见的会话消息
+  iconurl: node_plugin_icons/icon-查询会话历史.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Query Conversation History
+  enusdescription: Used to query conversation history, returns conversation messages visible to the LLM
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+ConversationList:
+  id: 53
+  key: ConversationList
+  displaykey: ""
+  name: 查询会话列表
+  category: conversation_management
+  color: '#F2B600'
+  desc: 用于查询所有会话，包含静态会话、动态会话
+  iconurl: node_plugin_icons/icon-查询会话.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Query Conversation List
+  enusdescription: Used to query all conversations, including static conversations and dynamic conversations
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: false
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+ConversationUpdate:
+  id: 51
+  key: ConversationUpdate
+  displaykey: ""
+  name: 修改会话
+  category: conversation_management
+  color: '#F2B600'
+  desc: 用于修改会话的名字
+  iconurl: node_plugin_icons/icon-编辑会话.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Edit Conversation
+  enusdescription: Used to modify the name of a conversation.
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+CreateConversation:
+  id: 39
+  key: CreateConversation
+  displaykey: ""
+  name: 创建会话
+  category: conversation_management
+  color: '#F2B600'
+  desc: 用于创建会话
+  iconurl: node_plugin_icons/icon-Conversation-Create.jpeg
+  supportbatch: false
+  disabled: false
+  enusname: Create conversation
+  enusdescription: This node is used to create a conversation.
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+CreateMessage:
+  id: 55
+  key: CreateMessage
+  displaykey: ""
+  name: 创建消息
+  category: message
+  color: '#F2B600'
+  desc: 用于创建消息
+  iconurl: node_plugin_icons/icon-创建消息.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Create message
+  enusdescription: Used to create messages
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+DatabaseCustomSQL:
+  id: 12
+  key: DatabaseCustomSQL
+  displaykey: Database
+  name: SQL自定义
+  category: database
+  color: '#FF811A'
+  desc: 基于用户自定义的 SQL 完成对数据库的增删改查操作
+  iconurl: node_plugin_icons/icon-Database-v2.jpg
+  supportbatch: false
+  disabled: false
+  enusname: SQL Customization
+  enusdescription: Complete the operations of adding, deleting, modifying and querying the database based on user-defined SQL
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: true
+    useknowledge: false
+    useplugin: false
+DatabaseDelete:
+  id: 44
+  key: DatabaseDelete
+  displaykey: DatabaseDelete
+  name: 删除数据
+  category: database
+  color: '#F2B600'
+  desc: 从表中删除数据记录，用户指定删除条件来删除符合条件的记录
+  iconurl: node_plugin_icons/icon-database-delete.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Delete Data
+  enusdescription: Delete data records from the table, and the user specifies the deletion conditions to delete the records that meet the conditions
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: false
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: true
+    useknowledge: false
+    useplugin: false
+DatabaseInsert:
+  id: 46
+  key: DatabaseInsert
+  displaykey: DatabaseInsert
+  name: 新增数据
+  category: database
+  color: '#F2B600'
+  desc: 向表添加新数据记录，用户输入数据内容后插入数据库
+  iconurl: node_plugin_icons/icon-database-insert.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Add Data
+  enusdescription: Add new data records to the table, and insert them into the database after the user enters the data content
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: false
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: true
+    useknowledge: false
+    useplugin: false
+DatabaseQuery:
+  id: 43
+  key: DatabaseQuery
+  displaykey: DatabaseSelect
+  name: 查询数据
+  category: database
+  color: '#F2B600'
+  desc: 从表获取数据，用户可定义查询条件、选择列等，输出符合条件的数据
+  iconurl: node_plugin_icons/icaon-database-select.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Query Data
+  enusdescription: Query data from the table, and the user can define query conditions, select columns, etc., and output the data that meets the conditions
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: false
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: true
+    useknowledge: false
+    useplugin: false
+DatabaseUpdate:
+  id: 42
+  key: DatabaseUpdate
+  displaykey: DatabaseUpdate
+  name: 更新数据
+  category: database
+  color: '#F2B600'
+  desc: 修改表中已存在的数据记录，用户指定更新条件和内容来更新数据
+  iconurl: node_plugin_icons/icon-database-update.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Update Data
+  enusdescription: Modify the existing data records in the table, and the user specifies the update conditions and contents to update the data
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: false
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: true
+    useknowledge: false
+    useplugin: false
+DeleteMessage:
+  id: 57
+  key: DeleteMessage
+  displaykey: ""
+  name: 删除消息
+  category: message
+  color: '#F2B600'
+  desc: 用于删除消息
+  iconurl: node_plugin_icons/icon-删除消息.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Delete message
+  enusdescription: Used to delete messages
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+EditMessage:
+  id: 56
+  key: EditMessage
+  displaykey: ""
+  name: 修改消息
+  category: message
+  color: '#F2B600'
+  desc: 用于修改消息
+  iconurl: node_plugin_icons/icon-修改消息.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Edit message
+  enusdescription: Used to edit messages
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+Entry:
+  id: 1
+  key: Entry
+  displaykey: Start
+  name: 开始
+  category: input&output
+  color: '#5C62FF'
+  desc: 工作流的起始节点，用于设定启动工作流需要的信息
+  iconurl: node_plugin_icons/icon-Start-v2.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Start
+  enusdescription: The starting node of the workflow, used to set the information needed to initiate the workflow.
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: false
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+Exit:
+  id: 2
+  key: Exit
+  displaykey: End
+  name: 结束
+  category: input&output
+  color: '#5C62FF'
+  desc: 工作流的最终节点，用于返回工作流运行后的结果信息
+  iconurl: node_plugin_icons/icon-End-v2.jpg
+  supportbatch: false
+  disabled: false
+  enusname: End
+  enusdescription: The final node of the workflow, used to return the result information after the workflow runs.
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: false
+    mayusechatmodel: false
+    inputsourceaware: true
+    incrementaloutput: true
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+HTTPRequester:
+  id: 45
+  key: HTTPRequester
+  displaykey: Http
+  name: HTTP 请求
+  category: utilities
+  color: '#3071F2'
+  desc: 用于发送API请求，从接口返回数据
+  iconurl: node_plugin_icons/icon-HTTP.png
+  supportbatch: false
+  disabled: false
+  enusname: HTTP request
+  enusdescription: It is used to send API requests and return data from the interface.
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+InputReceiver:
+  id: 30
+  key: InputReceiver
+  displaykey: Input
+  name: 输入
+  category: input&output
+  color: '#5C62FF'
+  desc: 支持中间过程的信息输入
+  iconurl: node_plugin_icons/icon-Input-v2.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Input
+  enusdescription: Support intermediate information input
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: false
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+IntentDetector:
+  id: 22
+  key: IntentDetector
+  displaykey: Intent
+  name: 意图识别
+  category: logic
+  color: '#00B2B2'
+  desc: 用于用户输入的意图识别，并将其与预设意图选项进行匹配。
+  iconurl: node_plugin_icons/icon-Intent-v2.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Intent recognition
+  enusdescription: Used for recognizing the intent in user input and matching it with preset intent options.
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: true
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: true
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+JsonDeserialization:
+  id: 59
+  key: JsonDeserialization
+  displaykey: FromJSON
+  name: JSON 反序列化
+  category: utilities
+  color: F2B600
+  desc: 用于将JSON字符串解析为变量
+  iconurl: node_plugin_icons/icon-from_json.png
+  supportbatch: false
+  disabled: false
+  enusname: JSON deserialization
+  enusdescription: Parse JSON string to variable
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: true
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+JsonSerialization:
+  id: 58
+  key: JsonSerialization
+  displaykey: ToJSON
+  name: JSON 序列化
+  category: utilities
+  color: F2B600
+  desc: 用于把变量转化为JSON字符串
+  iconurl: node_plugin_icons/icon-to_json.png
+  supportbatch: false
+  disabled: false
+  enusname: JSON serialization
+  enusdescription: Convert variable to JSON string
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+KnowledgeDeleter:
+  id: 60
+  key: KnowledgeDeleter
+  displaykey: KnowledgeDelete
+  name: 知识库删除
+  category: data
+  color: '#FF811A'
+  desc: 用于删除知识库中的文档
+  iconurl: node_plugin_icons/icons-dataset-delete.png
+  supportbatch: false
+  disabled: false
+  enusname: Knowledge delete
+  enusdescription: The delete node can delete a document in knowledge base.
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: true
+    useplugin: false
+KnowledgeIndexer:
+  id: 27
+  key: KnowledgeIndexer
+  displaykey: DatasetWrite
+  name: 知识库写入
+  category: data
+  color: '#FF811A'
+  desc: 写入节点可以添加 文本类型 的知识库，仅可以添加一个知识库
+  iconurl: node_plugin_icons/icon-KnowledgeWriting-v2.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Knowledge writing
+  enusdescription: The write node can add a knowledge base of type text. Only one knowledge base can be added.
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: true
+    useplugin: false
+KnowledgeRetriever:
+  id: 6
+  key: KnowledgeRetriever
+  displaykey: Dataset
+  name: 知识库检索
+  category: data
+  color: '#FF811A'
+  desc: 在选定的知识中,根据输入变量召回最匹配的信息,并以列表形式返回
+  iconurl: node_plugin_icons/icon-KnowledgeQuery-v2.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Knowledge retrieval
+  enusdescription: In the selected knowledge, the best matching information is recalled based on the input variable and returned as an Array.
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: true
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: true
+    useplugin: false
+LLM:
+  id: 3
+  key: LLM
+  displaykey: LLM
+  name: 大模型
+  category: ""
+  color: '#5C62FF'
+  desc: 调用大语言模型,使用变量和提示词生成回复
+  iconurl: node_plugin_icons/icon-LLM-v2.jpg
+  supportbatch: true
+  disabled: false
+  enusname: LLM
+  enusdescription: Invoke the large language model, generate responses using variables and prompt words.
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: true
+    inputsourceaware: true
+    incrementaloutput: false
+    usectxcache: true
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+Lambda:
+  id: 1000
+  key: Lambda
+  displaykey: ""
+  name: Lambda
+  category: ""
+  color: ""
+  desc: ""
+  iconurl: ""
+  supportbatch: false
+  disabled: false
+  enusname: Comment
+  enusdescription: ""
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: false
+    postfillnil: false
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+Loop:
+  id: 21
+  key: Loop
+  displaykey: Loop
+  name: 循环
+  category: logic
+  color: '#00B2B2'
+  desc: 用于通过设定循环次数和逻辑，重复执行一系列任务
+  iconurl: node_plugin_icons/icon-Loop-v2.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Loop
+  enusdescription: Used to repeatedly execute a series of tasks by setting the number of iterations and logic
+  executablemeta:
+    iscomposite: true
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: true
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+MessageList:
+  id: 37
+  key: MessageList
+  displaykey: ""
+  name: 查询消息列表
+  category: message
+  color: '#F2B600'
+  desc: 用于查询消息列表
+  iconurl: node_plugin_icons/icon-Conversation-List.jpeg
+  supportbatch: false
+  disabled: false
+  enusname: Query message list
+  enusdescription: Used to query the message list
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+OutputEmitter:
+  id: 13
+  key: OutputEmitter
+  displaykey: Message
+  name: 输出
+  category: input&output
+  color: '#5C62FF'
+  desc: 节点从“消息”更名为“输出”，支持中间过程的消息输出，支持流式和非流式两种方式
+  iconurl: node_plugin_icons/icon-Output-v2.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Output
+  enusdescription: The node is renamed from "message" to "output", Supports message output in the intermediate process and streaming and non-streaming methods
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: false
+    mayusechatmodel: false
+    inputsourceaware: true
+    incrementaloutput: true
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: true
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+Plugin:
+  id: 4
+  key: Plugin
+  displaykey: Api
+  name: 插件
+  category: ""
+  color: '#CA61FF'
+  desc: 通过添加工具访问实时数据和执行外部操作
+  iconurl: node_plugin_icons/icon-Plugin-v2.jpg
+  supportbatch: true
+  disabled: false
+  enusname: Plugin
+  enusdescription: Used to access external real-time data and perform operations
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: true
+QuestionAnswer:
+  id: 18
+  key: QuestionAnswer
+  displaykey: Question
+  name: 问答
+  category: utilities
+  color: '#3071F2'
+  desc: 支持中间向用户提问问题,支持预置选项提问和开放式问题提问两种方式
+  iconurl: node_plugin_icons/icon-Direct-Question-v2.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Question
+  enusdescription: Support asking questions to the user in the middle of the conversation, with both preset options and open-ended questions
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: true
+    mayusechatmodel: true
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: true
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+Selector:
+  id: 8
+  key: Selector
+  displaykey: If
+  name: 选择器
+  category: logic
+  color: '#00B2B2'
+  desc: 连接多个下游分支，若设定的条件成立则仅运行对应的分支，若均不成立则只运行“否则”分支
+  iconurl: node_plugin_icons/icon-Condition-v2.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Condition
+  enusdescription: Connect multiple downstream branches. Only the corresponding branch will be executed if the set conditions are met. If none are met, only the 'else' branch will be executed.
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: false
+    postfillnil: false
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+SubWorkflow:
+  id: 9
+  key: SubWorkflow
+  displaykey: SubWorkflow
+  name: 工作流
+  category: ""
+  color: '#00B83E'
+  desc: 集成已发布工作流，可以执行嵌套子任务
+  iconurl: node_plugin_icons/icon-Workflow-v2.jpg
+  supportbatch: true
+  disabled: false
+  enusname: Workflow
+  enusdescription: Add published workflows to execute subtasks
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: false
+    postfillnil: false
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: true
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+TextProcessor:
+  id: 15
+  key: TextProcessor
+  displaykey: Text
+  name: 文本处理
+  category: utilities
+  color: '#3071F2'
+  desc: 用于处理多个字符串类型变量的格式
+  iconurl: node_plugin_icons/icon-StrConcat-v2.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Text Processing
+  enusdescription: The format used for handling multiple string-type variables.
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: true
+    postfillnil: false
+    mayusechatmodel: false
+    inputsourceaware: true
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+VariableAggregator:
+  id: 32
+  key: VariableAggregator
+  displaykey: ""
+  name: 变量聚合
+  category: logic
+  color: '#00B2B2'
+  desc: 对多个分支的输出进行聚合处理
+  iconurl: node_plugin_icons/VariableMerge-icon.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Variable Merge
+  enusdescription: Aggregate the outputs of multiple branches.
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: false
+    postfillnil: true
+    mayusechatmodel: false
+    inputsourceaware: true
+    incrementaloutput: true
+    usectxcache: true
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+VariableAssigner:
+  id: 40
+  key: VariableAssigner
+  displaykey: AssignVariable
+  name: 变量赋值
+  category: data
+  color: '#FF811A'
+  desc: 用于给支持写入的变量赋值，包括应用变量、用户变量
+  iconurl: node_plugin_icons/Variable.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Variable assign
+  enusdescription: Assigns values to variables that support the write operation, including app and user variables.
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: false
+    postfillnil: false
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
+VariableAssignerWithinLoop:
+  id: 20
+  key: VariableAssignerWithinLoop
+  displaykey: LoopSetVariable
+  name: 设置变量
+  category: logic
+  color: '#00B2B2'
+  desc: 用于重置循环变量的值，使其下次循环使用重置后的值
+  iconurl: node_plugin_icons/icon-LoopSetVariable-v2.jpg
+  supportbatch: false
+  disabled: false
+  enusname: Set Variable
+  enusdescription: Used to reset the value of the loop variable so that it uses the reset value in the next iteration
+  executablemeta:
+    iscomposite: false
+    defaulttimeoutms: 0
+    prefillzero: false
+    postfillnil: false
+    mayusechatmodel: false
+    inputsourceaware: false
+    incrementaloutput: false
+    usectxcache: false
+    persistinputoninterrupt: false
+    blockendstream: false
+    usedatabase: false
+    useknowledge: false
+    useplugin: false
