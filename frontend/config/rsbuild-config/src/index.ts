@@ -55,8 +55,19 @@ const generateCdnPrefix = () => {
   return '/';
 };
 
-export const defineConfig = (options: Partial<RsbuildConfig>) => {
+const generateAssetPrefix = () => {
   const cdnPrefix = generateCdnPrefix();
+  const apiMainPrefix = GLOBAL_ENVS.API_MAIN_PREFIX || '';
+
+  if (cdnPrefix === '/') {
+    return apiMainPrefix ? `${apiMainPrefix}/` : '/';
+  }
+
+  return cdnPrefix;
+};
+
+export const defineConfig = (options: Partial<RsbuildConfig>) => {
+  const assetPrefix = generateAssetPrefix();
   const port = 8080;
   const commonAssertsUrl = path.dirname(
     require.resolve('@coze-common/assets/package.json'),
@@ -99,7 +110,7 @@ export const defineConfig = (options: Partial<RsbuildConfig>) => {
     ],
     output: {
       filenameHash: true,
-      assetPrefix: cdnPrefix,
+      assetPrefix,
       injectStyles: true,
       cssModules: {
         auto: true,

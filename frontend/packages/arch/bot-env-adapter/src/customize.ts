@@ -18,7 +18,10 @@ export const customize = {
   //是否单点门户
   IS_PORTAL_SINGLE_POINT: true,
   //门户前端地址(公司)
-  PORTAL_URL: 'http://10.131.40.17:4000',
+  //PORTAL_URL: 'http://10.131.40.17:4000',
+  //API_MAIN_PREFIX: '',
+
   //门户前端地址(山西)
-  //PORTAL_URL: 'http://10.212.102.206:30500',
+  PORTAL_URL: 'http://10.212.102.206:30500',
+  API_MAIN_PREFIX: '/JZLLM/sxcoze',
 };

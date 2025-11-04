@@ -21,6 +21,10 @@ import { logger } from '@coze-arch/logger';
 import { emitAPIErrorEvent, APIErrorEvent } from './eventbus';
 import { ApiError, reportHttpError, ReportEventNames } from './api-error';
 
+declare const API_MAIN_PREFIX: string;
+declare const IS_PORTAL_SINGLE_POINT: boolean;
+declare const PORTAL_URL: string;
+
 interface UnauthorizedResponse {
   data: {
     redirect_uri: string;
@@ -36,7 +40,9 @@ export enum ErrorCodes {
   COZE_TOKEN_INSUFFICIENT_WORKFLOW = 702095072,
 }
 
-export const axiosInstance = axios.create();
+export const axiosInstance = axios.create({
+  baseURL: API_MAIN_PREFIX ? API_MAIN_PREFIX.replace(/\/$/, '') : '',
+});
 
 const HTTP_STATUS_COE_UNAUTHORIZED = 401;
 
