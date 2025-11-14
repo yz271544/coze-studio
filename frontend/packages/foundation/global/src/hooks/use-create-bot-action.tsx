@@ -16,9 +16,10 @@
 
 import { useEffect, useRef } from 'react';
 
-import { EVENT_NAMES, sendTeaEvent } from '@coze-arch/bot-tea';
+// 使用全局注入的环境变量，禁止在 web 中引入 bot-env
 import { useCreateProjectModal } from '@coze-studio/project-entity-adapter';
 import { cozeMitt } from '@coze-common/coze-mitt';
+import { EVENT_NAMES, sendTeaEvent } from '@coze-arch/bot-tea';
 
 export const useCreateBotAction = ({
   autoCreate,
@@ -44,7 +45,8 @@ export const useCreateBotAction = ({
     bizCreateFrom: 'navi',
     selectSpace: true,
     onCreateBotSuccess: (botId, targetSpaceId) => {
-      let url = `/space/${targetSpaceId}/bot/${botId}`;
+      const prefix = API_MAIN_PREFIX || '';
+      let url = `${prefix}/space/${targetSpaceId}/bot/${botId}`;
       if (autoCreate) {
         url += urlSearch;
       }
@@ -78,7 +80,8 @@ export const useCreateBotAction = ({
       destroyWindow();
     },
     onCreateProjectSuccess: ({ projectId, spaceId }) => {
-      const baseUrl = `/space/${spaceId}/project-ide/${projectId}`;
+      const prefix = API_MAIN_PREFIX || '';
+      const baseUrl = `${prefix}/space/${spaceId}/project-ide/${projectId}`;
 
       if (!newWindowRef.current) {
         return;
@@ -107,3 +110,5 @@ export const useCreateBotAction = ({
     createBotModal: modalContextHolder,
   };
 };
+// 声明由构建系统注入的全局常量，避免 TypeScript 提示未定义
+declare const API_MAIN_PREFIX: string;
