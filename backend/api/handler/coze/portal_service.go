@@ -82,6 +82,8 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 		return
 	}
 
+	logs.Infof("[ExchangeToken] code: %s", req.GetCode())
+
 	if req.Code == "" {
 		httputil.InternalError(ctx, c, errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("msg", "code is empty")))
 		return
@@ -93,7 +95,7 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 		httputil.InternalError(ctx, c, errorx.New(errno.ErrInternalErrorCode, errorx.KV("msg", err.Error())))
 		return
 	}
-
+	logs.Infof("get token by code from portal: %s", portalAccessAuth.AccessToken)
 	// 验证令牌并获取用户信息
 	userInfo, err := validatePortalToken(ctx, portalAccessAuth.AccessToken)
 	if err != nil {
@@ -102,6 +104,8 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 			errorx.New(errno.ErrUserAuthenticationFailed, errorx.KV("reason", "token validation failed, "+err.Error())))
 		return
 	}
+
+	logs.Infof("userInfo: %v, menus: %v", userInfo.UserInfo, userInfo.AppMenuIdList)
 
 	passportReq := passport.PassportWebUniqNameLoginPostRequest{
 		UniqName: userInfo.UserInfo.UserName,
@@ -134,18 +138,37 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 	} else {
 		cozeUserInfo = passportResp.Data
 		cozeSessionKey = sessionKey
+		logs.Infof("[PassportWebUniqNameLoginPost] uniqName: %s", cozeUserInfo.GetUserUniqueName())
 	}
 
 	logs.Infof("[PassportWebUniqNameLoginPost] sessionKey: %s", sessionKey)
 	debugDomain := os.Getenv("COZE_DEBUG_DOMAIN")
 	setDomain := ternary.IFElse(debugDomain != "", debugDomain, domain.GetOriginHost(c))
+	logs.Infof("setCookie setDomain: %s, cozeSessionKey: %s", setDomain, cozeSessionKey)
+
+	sameSiteOpt := os.Getenv("SAME_SITE_OPTION")
+	cookieSameSite := protocol.CookieSameSiteDefaultMode
+	switch sameSiteOpt {
+	case "0":
+		cookieSameSite = protocol.CookieSameSiteDisabled
+	case "1":
+		cookieSameSite = protocol.CookieSameSiteDefaultMode
+	case "2":
+		cookieSameSite = protocol.CookieSameSiteLaxMode
+	case "3":
+		cookieSameSite = protocol.CookieSameSiteStrictMode
+	case "4":
+		cookieSameSite = protocol.CookieSameSiteNoneMode
+	default:
+		cookieSameSite = protocol.CookieSameSiteDefaultMode
+	}
 
 	// set Cookie
 	c.SetCookie(entity.SessionKey,
 		cozeSessionKey,
 		consts.SessionMaxAgeSecond,
 		"/", setDomain,
-		protocol.CookieSameSiteDefaultMode,
+		cookieSameSite,
 		false, true)
 
 	if cozeUserInfo == nil {
@@ -172,6 +195,8 @@ func ExchangeToken(ctx context.Context, c *app.RequestContext) {
 		if err != nil {
 			logs.CtxErrorf(ctx, "SetCacheUserPortalAccessToken failed, err=%v", err)
 		}
+	} else {
+		logs.Warnf("accessToken is none")
 	}
 
 	appUserInfo := &portal.AppUserInfo{

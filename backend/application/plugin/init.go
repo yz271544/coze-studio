@@ -21,6 +21,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/coze-dev/coze-studio/backend/application/base/appinfra"
+	"github.com/coze-dev/coze-studio/backend/domain/workflow/entity"
 	"gorm.io/gorm"
 
 	"github.com/coze-dev/coze-studio/backend/domain/plugin/conf"
@@ -44,8 +46,13 @@ type ServiceComponents struct {
 	UserSVC  user.User
 }
 
-func InitService(ctx context.Context, components *ServiceComponents) (*PluginApplicationService, error) {
+func InitService(ctx context.Context, components *ServiceComponents, infra *appinfra.AppDependencies) (*PluginApplicationService, error) {
 	err := pluginConf.InitConfig(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	err = entity.InitConfig(ctx, infra)
 	if err != nil {
 		return nil, err
 	}

@@ -214,6 +214,7 @@ services:
       - ./data/minio:/data
       - ./volumes/minio/default_icon/:/default_icon
       - ./volumes/minio/official_plugin_icon/:/official_plugin_icon
+      - ./volumes/minio/node_plugin_icons/:/node_plugin_icons
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin123}
@@ -234,7 +235,8 @@ services:
           /usr/bin/mc mb --ignore-existing localminio/$${STORAGE_BUCKET}
           /usr/bin/mc cp --recursive /default_icon/ localminio/$${STORAGE_BUCKET}/default_icon/
           /usr/bin/mc cp --recursive /official_plugin_icon/ localminio/$${STORAGE_BUCKET}/official_plugin_icon/
-
+          /usr/bin/mc cp --recursive /node_plugin_icons/ localminio/$${STORAGE_BUCKET}/node_plugin_icons/
+        
           echo "MinIO initialization complete."
         ) &
 

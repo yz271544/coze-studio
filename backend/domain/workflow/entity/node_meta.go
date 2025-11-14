@@ -18,8 +18,15 @@
 package entity
 
 import (
+	"context"
 	"fmt"
+	"os"
+	"path"
 	"strconv"
+
+	"github.com/coze-dev/coze-studio/backend/application/base/appinfra"
+	"github.com/coze-dev/coze-studio/backend/pkg/logs"
+	"gopkg.in/yaml.v3"
 )
 
 type NodeType string
@@ -989,6 +996,51 @@ func NodeMetaByNodeType(t NodeType) *NodeTypeMeta {
 	if m, ok := NodeTypeMetas[t]; ok {
 		return m
 	}
+
+	return nil
+}
+
+func InitConfig(ctx context.Context, infra *appinfra.AppDependencies) (err error) {
+	cwd, err := os.Getwd()
+	if err != nil {
+		logs.Warnf("[InitConfig] Failed to get current working directory: %v", err)
+		cwd = os.Getenv("PWD")
+	}
+
+	basePath := path.Join(cwd, "resources", "conf", "plugin")
+
+	err = loadNotTypeMeta(ctx, basePath, infra)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func loadNotTypeMeta(ctx context.Context, basePath string, infra *appinfra.AppDependencies) (err error) {
+	root := path.Join(basePath, "pluginproduct")
+	metaFile := path.Join(root, "node_meta.yaml")
+
+	file, err := os.ReadFile(metaFile)
+	if err != nil {
+		return fmt.Errorf("read file '%s' failed, err=%v", metaFile, err)
+	}
+
+	var nodeTypeMeta map[NodeType]*NodeTypeMeta
+	err = yaml.Unmarshal(file, &nodeTypeMeta)
+	if err != nil {
+		return fmt.Errorf("unmarshal file '%s' failed, err=%v", metaFile, err)
+	}
+
+	for _, meta := range nodeTypeMeta {
+		iconUri, err := infra.TOSClient.GetObjectUrl(ctx, meta.IconURL)
+		if err != nil {
+			logs.CtxWarnf(ctx, "get icon url '%s' failed, err=%v", meta.IconURL, err)
+		}
+		meta.IconURL = iconUri
+	}
+
+	NodeTypeMetas = nodeTypeMeta
 
 	return nil
 }

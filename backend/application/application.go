@@ -123,7 +123,7 @@ func Init(ctx context.Context) (err error) {
 		return fmt.Errorf("Init - initBasicServices failed, err: %v", err)
 	}
 
-	primaryServices, err := initPrimaryServices(ctx, basicServices)
+	primaryServices, err := initPrimaryServices(ctx, basicServices, infra)
 	if err != nil {
 		return fmt.Errorf("Init - initPrimaryServices failed, err: %v", err)
 	}
@@ -189,8 +189,8 @@ func initBasicServices(ctx context.Context, infra *appinfra.AppDependencies, e *
 }
 
 // initPrimaryServices init primary services that depends on basic services.
-func initPrimaryServices(ctx context.Context, basicServices *basicServices) (*primaryServices, error) {
-	pluginSVC, err := plugin.InitService(ctx, basicServices.toPluginServiceComponents())
+func initPrimaryServices(ctx context.Context, basicServices *basicServices, infra *appinfra.AppDependencies) (*primaryServices, error) {
+	pluginSVC, err := plugin.InitService(ctx, basicServices.toPluginServiceComponents(), infra)
 	if err != nil {
 		return nil, err
 	}
