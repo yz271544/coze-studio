@@ -107,7 +107,7 @@ func (a *ApiKeyDAO) encryptAesAPIKey(id int64) (string, string) {
 		return "", ""
 	}
 	aesKey := encrypt.GenerateAESKeyFromCustomString(apiKeyAesSeed)
-	aesEncryptApiKey, err := encrypt.AesEncrypt([]byte(apiKey), aesKey)
+	aesEncryptApiKey, err := encrypt.AesEncryptDeterministic([]byte(apiKey), aesKey)
 	if err != nil {
 		return "", ""
 	}
@@ -120,7 +120,7 @@ func (a *ApiKeyDAO) decryptAesAPIKey(aesEncryptApiKey string) string {
 		return ""
 	}
 	aesKey := encrypt.GenerateAESKeyFromCustomString(apiKeyAesSeed)
-	apiKey, err := encrypt.AesDecrypt(aesEncryptApiKey, aesKey)
+	apiKey, err := encrypt.AesDecryptDeterministic(aesEncryptApiKey, aesKey)
 	if err != nil {
 		return ""
 	}

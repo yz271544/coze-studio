@@ -18,12 +18,11 @@ package middleware
 
 import (
 	"context"
-	"crypto/md5"
-	"encoding/hex"
 	"regexp"
 	"strings"
 
 	"github.com/cloudwego/hertz/pkg/app"
+	"github.com/coze-dev/coze-studio/backend/pkg/encrypt"
 
 	"github.com/coze-dev/coze-studio/backend/api/internal/httputil"
 	"github.com/coze-dev/coze-studio/backend/application/openauth"
@@ -120,9 +119,12 @@ func OpenapiAuthMW() app.HandlerFunc {
 			return
 		}
 
-		md5Hash := md5.Sum([]byte(apiKey))
+		/*md5Hash := md5.Sum([]byte(apiKey))
 		md5Key := hex.EncodeToString(md5Hash[:])
 		apiKeyInfo, err := openauth.OpenAuthApplication.CheckPermission(ctx, md5Key)
+		*/
+		decryptAesAPIKey := encrypt.EncryptAesAPIKey(apiKey)
+		apiKeyInfo, err := openauth.OpenAuthApplication.CheckPermission(ctx, decryptAesAPIKey)
 
 		if err != nil {
 			logs.CtxErrorf(ctx, "OpenAuthApplication.CheckPermission failed, err=%v", err)
