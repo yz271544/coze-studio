@@ -1,0 +1,9 @@
+### knowledge list
+POST http://{{host}}:{{port}}/api/knowledge/list
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+{
+  "space_id": "7562462689922908160"
+}
+###
