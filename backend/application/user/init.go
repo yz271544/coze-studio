@@ -19,7 +19,7 @@ package user
 import (
 	"context"
 
-	"github.com/coze-dev/coze-studio/backend/infra/contract/cache"
+	"github.com/coze-dev/coze-studio/backend/infra/cache"
 	"gorm.io/gorm"
 
 	"github.com/coze-dev/coze-studio/backend/domain/user/repository"

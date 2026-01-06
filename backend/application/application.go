@@ -186,7 +186,7 @@ func initBasicServices(ctx context.Context, infra *appinfra.AppDependencies, e *
 	promptSVC := prompt.InitService(infra.DB, infra.IDGenSVC, e.resourceEventBus)
 	modelMgrSVC := modelmgr.InitService(infra.OSS)
 	connectorSVC := connector.InitService(infra.OSS)
-	userSVC := user.InitService(ctx, infra.DB, infra.OSS, infra.IDGenSVC)
+	userSVC := user.InitService(ctx, infra.DB, infra.OSS, infra.IDGenSVC, infra.CacheCli)
 	templateSVC := template.InitService(ctx, &template.ServiceComponents{
 		DB:      infra.DB,
 		IDGen:   infra.IDGenSVC,
@@ -212,7 +212,7 @@ func initBasicServices(ctx context.Context, infra *appinfra.AppDependencies, e *
 
 // initPrimaryServices init primary services that depends on basic services.
 func initPrimaryServices(ctx context.Context, basicServices *basicServices, infra *appinfra.AppDependencies) (*primaryServices, error) {
-	pluginSVC, err := plugin.InitService(ctx, basicServices.toPluginServiceComponents(), infra)
+	pluginSVC, err := plugin.InitService(ctx, basicServices.toPluginServiceComponents())
 	if err != nil {
 		return nil, err
 	}

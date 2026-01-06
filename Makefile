@@ -1,4 +1,4 @@
-.PHONY: debug fe server sync_db dump_db middleware web down clean python help
+.PHONY: debug fe server sync_db dump_db middleware web down clean python help standalone_image
 
 # 定义脚本路径
 SCRIPTS_DIR := ./scripts
@@ -19,6 +19,8 @@ OCEANBASE_ENV_FILE := ./docker/.env.debug
 STATIC_DIR := ./bin/resources/static
 ES_INDEX_SCHEMA := ./docker/volumes/elasticsearch/es_index_schema
 ES_SETUP_SCRIPT := ./docker/volumes/elasticsearch/setup_es.sh
+
+VERSION=$(shell git describe --tags)
 
 debug: env middleware python server
 
@@ -128,6 +130,10 @@ oceanbase_server_debug:
 	@echo "Building and run OceanBase debug server..."
 	@APP_ENV=debug bash $(BUILD_SERVER_SCRIPT) -start
 
+standalone_image:
+	@echo "Building standalone server docker image..."
+	@docker build -t opencoze/opencoze:$(VERSION) -f backend/standalone.dockerfile .
+
 help:
 	@echo "Usage: make [target]"
 	@echo ""
@@ -149,6 +155,7 @@ help:
 	@echo "  python           - Setup python environment."
 	@echo "  atlas-hash       - Rehash atlas migration files."
 	@echo "  setup_es_index   - Setup elasticsearch index."
+	@echo "  standalone_image - Build the standalone server docker image."
 	@echo ""
 	@echo "OceanBase Commands:"
 	@echo "  oceanbase_env    - Setup OceanBase environment file (like 'env')."

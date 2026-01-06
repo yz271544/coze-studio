@@ -19,6 +19,7 @@ package user
 import (
 	"context"
 	"net/mail"
+	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -35,6 +36,7 @@ import (
 	"github.com/coze-dev/coze-studio/backend/pkg/errorx"
 	"github.com/coze-dev/coze-studio/backend/pkg/lang/ptr"
 	langSlices "github.com/coze-dev/coze-studio/backend/pkg/lang/slices"
+	"github.com/coze-dev/coze-studio/backend/types/consts"
 	"github.com/coze-dev/coze-studio/backend/types/errno"
 )
 
@@ -99,8 +101,13 @@ func (u *UserApplicationService) PassportWebUniqNameRegisterV2(ctx context.Conte
 		return nil, "", errorx.New(errno.ErrUserInvalidParamCode, errorx.KV("msg", "Invalid unique name"))
 	}
 
+	baseConf, err := config.Base().GetBaseConfig(ctx)
+	if err != nil {
+		return nil, "", err
+	}
+
 	// Allow Register Checker
-	if !u.allowRegisterChecker(req.GetEmail()) {
+	if !u.allowRegisterChecker(req.GetEmail(), baseConf) {
 		return nil, "", errorx.New(errno.ErrNotAllowedRegisterCode)
 	}
 

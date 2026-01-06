@@ -1032,11 +1032,11 @@ func loadNotTypeMeta(ctx context.Context, basePath string, infra *appinfra.AppDe
 	}
 
 	for _, meta := range nodeTypeMeta {
-		iconUri, err := infra.TOSClient.GetObjectUrl(ctx, meta.IconURL)
+		iconUri, err := infra.OSS.GetObjectUrl(ctx, meta.IconURI)
 		if err != nil {
-			logs.CtxWarnf(ctx, "get icon url '%s' failed, err=%v", meta.IconURL, err)
+			logs.CtxWarnf(ctx, "get icon url '%s' failed, err=%v", meta.IconURI, err)
 		}
-		meta.IconURL = iconUri
+		meta.IconURI = iconUri
 	}
 
 	NodeTypeMetas = nodeTypeMeta
