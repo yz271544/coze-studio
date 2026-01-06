@@ -39,7 +39,8 @@ EXCLUDE_PATTERNS=(
   '**/e2e/**'
   'common/changes/**'
   'apps/fornax/**',
-  "packages/arch/semi-theme-hand01"
+  "packages/arch/semi-theme-hand01",
+  "frontend/packages/arch/resources/studio-i18n-resource/src/**"
 )
 
 for pattern in "${EXCLUDE_PATTERNS[@]}"; do
@@ -52,8 +53,8 @@ else
   files=$(git diff --name-only --diff-filter=AM --cached $EXCLUDE_STRING)
 fi
 
-# The volume limit is 512KB.
-size_limit=$((512))
+# The volume limit is 4096KB.
+size_limit=$((4096))
 large_files_info=""
 
 IFS=$'\n' # Handling the existence of spaces in the file name

@@ -20,32 +20,28 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 
+	einoCompose "github.com/cloudwego/eino/compose"
 	"github.com/spf13/cast"
 	"golang.org/x/exp/maps"
 	"golang.org/x/sync/errgroup"
 	"gorm.io/gorm"
 
-	"strconv"
-
-	einoCompose "github.com/cloudwego/eino/compose"
-
-	"github.com/coze-dev/coze-studio/backend/api/model/crossdomain/plugin"
-	workflowModel "github.com/coze-dev/coze-studio/backend/api/model/crossdomain/workflow"
 	cloudworkflow "github.com/coze-dev/coze-studio/backend/api/model/workflow"
 	"github.com/coze-dev/coze-studio/backend/application/base/ctxutil"
+	"github.com/coze-dev/coze-studio/backend/bizpkg/llm/modelbuilder"
+	workflowModel "github.com/coze-dev/coze-studio/backend/crossdomain/workflow/model"
 	"github.com/coze-dev/coze-studio/backend/domain/workflow"
 	"github.com/coze-dev/coze-studio/backend/domain/workflow/entity"
 	"github.com/coze-dev/coze-studio/backend/domain/workflow/entity/vo"
 	"github.com/coze-dev/coze-studio/backend/domain/workflow/internal/canvas/adaptor"
 	"github.com/coze-dev/coze-studio/backend/domain/workflow/internal/canvas/convert"
-	"github.com/coze-dev/coze-studio/backend/domain/workflow/internal/nodes"
 	"github.com/coze-dev/coze-studio/backend/domain/workflow/internal/repo"
 	"github.com/coze-dev/coze-studio/backend/domain/workflow/internal/schema"
-	"github.com/coze-dev/coze-studio/backend/infra/contract/cache"
-	"github.com/coze-dev/coze-studio/backend/infra/contract/chatmodel"
-	"github.com/coze-dev/coze-studio/backend/infra/contract/idgen"
-	"github.com/coze-dev/coze-studio/backend/infra/contract/storage"
+	"github.com/coze-dev/coze-studio/backend/infra/cache"
+	"github.com/coze-dev/coze-studio/backend/infra/idgen"
+	"github.com/coze-dev/coze-studio/backend/infra/storage"
 	"github.com/coze-dev/coze-studio/backend/pkg/errorx"
 	"github.com/coze-dev/coze-studio/backend/pkg/lang/ptr"
 	"github.com/coze-dev/coze-studio/backend/pkg/lang/slices"
@@ -75,9 +71,8 @@ func NewWorkflowService(repo workflow.Repository) workflow.Service {
 }
 
 func NewWorkflowRepository(idgen idgen.IDGenerator, db *gorm.DB, redis cache.Cmdable, tos storage.Storage,
-	cpStore einoCompose.CheckPointStore, chatModel chatmodel.BaseChatModel, cfg workflow.WorkflowConfig) (workflow.Repository, error) {
+	cpStore einoCompose.CheckPointStore, chatModel modelbuilder.BaseChatModel, cfg workflow.WorkflowConfig) (workflow.Repository, error) {
 	return repo.NewRepository(idgen, db, redis, tos, cpStore, chatModel, cfg)
-
 }
 
 func (i *impl) ListNodeMeta(_ context.Context, nodeTypes map[entity.NodeType]bool) (map[string][]*entity.NodeTypeMeta, []entity.Category, error) {
@@ -522,7 +517,7 @@ func isEnableChatHistory(s *schema.NodeSchema) bool {
 		return false
 	}
 
-	chatHistoryAware, ok := s.Configs.(nodes.ChatHistoryAware)
+	chatHistoryAware, ok := s.Configs.(schema.ChatHistoryAware)
 	if !ok {
 		return false
 	}
@@ -823,7 +818,7 @@ func (i *impl) ReleaseApplicationWorkflows(ctx context.Context, appID int64, con
 		return nil, err
 	}
 
-	relatedPlugins := make(map[int64]*plugin.PluginEntity, len(config.PluginIDs))
+	relatedPlugins := make(map[int64]*vo.PluginEntity, len(config.PluginIDs))
 	relatedWorkflow := make(map[int64]entity.IDVersionPair, len(allWorkflowsInApp))
 
 	for _, wf := range allWorkflowsInApp {
@@ -834,7 +829,7 @@ func (i *impl) ReleaseApplicationWorkflows(ctx context.Context, appID int64, con
 	}
 
 	for _, id := range config.PluginIDs {
-		relatedPlugins[id] = &plugin.PluginEntity{
+		relatedPlugins[id] = &vo.PluginEntity{
 			PluginID:      id,
 			PluginVersion: &config.Version,
 		}
@@ -2171,15 +2166,15 @@ func (i *impl) adaptToChatFlow(ctx context.Context, wID int64) error {
 		vMap[v.Name] = true
 	}
 
-	if _, ok := vMap["USER_INPUT"]; !ok {
+	if _, ok := vMap[vo.UserInputKey]; !ok {
 		startNode.Data.Outputs = append(startNode.Data.Outputs, &vo.Variable{
-			Name: "USER_INPUT",
+			Name: vo.UserInputKey,
 			Type: vo.VariableTypeString,
 		})
 	}
-	if _, ok := vMap["CONVERSATION_NAME"]; !ok {
+	if _, ok := vMap[vo.ConversationNameKey]; !ok {
 		startNode.Data.Outputs = append(startNode.Data.Outputs, &vo.Variable{
-			Name:         "CONVERSATION_NAME",
+			Name:         vo.ConversationNameKey,
 			Type:         vo.VariableTypeString,
 			DefaultValue: "Default",
 		})

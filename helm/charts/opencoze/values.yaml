@@ -19,11 +19,51 @@ mysql:
   initScripts:
     - files/mysql/schema.sql
 
+oceanbase:
+  enabled: false
+  port: 2881
+  targetPort: 2881
+  clusterName: 'cozeai'
+  clusterId: 1
+  image:
+    repository: oceanbase/oceanbase-cloud-native
+    tag: '4.3.5.3-103000092025080818'
+  obAgentVersion: '4.2.2-100000042024011120'
+  monitorEnabled: true
+  storageClass: ''
+  observerConfig:
+    resource:
+      cpu: 2
+      memory: 8Gi
+    storages:
+      dataStorage: 30Gi
+      redoLogStorage: 30Gi
+      logStorage: 10Gi
+  monitorResource:
+    cpu: 100m
+    memory: 256Mi
+  generateUserSecrets: true
+  userSecrets:
+    root: 'coze123'
+    monitor: 'coze123'
+    operator: 'coze123'
+    proxyro: 'coze123'
+  topology:
+    - zone: zone1
+      replica: 1
+  parameters:
+    - name: system_memory
+      value: '2G'
+    - name: '__min_full_resource_pool_memory'
+      value: '2147483648'
+  annotations: {}
+  backupVolumeEnabled: false
+
 redis:
   enabled: true
   image:
-    repository: bitnami/redis
-    tag: "7.2"
+    repository: bitnamilegacy/redis
+    tag: "8.0"
   aofEnabled: "no"
   port: 6379
   ioThreads: 4
@@ -40,10 +80,10 @@ cozeServer:
   replicaCount: 1
 
   image:
-    repository: opencoze/opencoze
+    repository: cozedev/coze-studio-server
     # -- Keep the mirror up to date
     pullPolicy: Always
-    tag: '0.3.9'
+    tag: 'latest'
 
   service:
     type: LoadBalancer
@@ -159,7 +199,7 @@ rocketmq:
 elasticsearch:
   enabled: true
   image:
-    repository: bitnami/elasticsearch
+    repository: bitnamilegacy/elasticsearch
     tag: 8.18.0
   javaOpts: "-Djdk.tls.client.protocols=TLSv1.2 -Dhttps.protocols=TLSv1.2 -Djavax.net.ssl.trustAll=true -Xms4096m -Xmx4096m"
   username: ""
@@ -217,6 +257,17 @@ milvus:
     storageClassName: ""
     size: "20Gi"
 
+# -- coze-web configuration (nginx frontend)
+cozeWeb:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: cozedev/coze-studio-web
+    pullPolicy: Always
+    tag: 'latest'
+  service:
+    type: LoadBalancer
+    port: 80
 
 images:
   busybox: busybox:latest
@@ -266,4 +317,3 @@ ingress:
   #  - secretName: chart-example-tls
   #    hosts:
   #      - chart-example.local
-

@@ -22,8 +22,8 @@ import (
 	"fmt"
 	"strconv"
 
-	workflowModel "github.com/coze-dev/coze-studio/backend/api/model/crossdomain/workflow"
-	crossmessage "github.com/coze-dev/coze-studio/backend/crossdomain/contract/message"
+	crossmessage "github.com/coze-dev/coze-studio/backend/crossdomain/message"
+	workflowModel "github.com/coze-dev/coze-studio/backend/crossdomain/workflow/model"
 	"github.com/coze-dev/coze-studio/backend/domain/workflow"
 	"github.com/coze-dev/coze-studio/backend/domain/workflow/entity"
 	"github.com/coze-dev/coze-studio/backend/domain/workflow/entity/vo"
@@ -115,7 +115,7 @@ func (m *MessageList) Invoke(ctx context.Context, input map[string]any) (map[str
 
 	var conversationID int64
 	var err error
-	var resolvedAppID int64
+	var bizID int64
 	if appID == nil {
 		if conversationName != "Default" {
 			return nil, vo.WrapError(errno.ErrOnlyDefaultConversationAllowInAgentScenario, errors.New("conversation node only allow in application"))
@@ -129,18 +129,18 @@ func (m *MessageList) Invoke(ctx context.Context, input map[string]any) (map[str
 			}, nil
 		}
 		conversationID = *execCtx.ExeCfg.ConversationID
-		resolvedAppID = *agentID
+		bizID = *agentID
 	} else {
 		conversationID, err = m.getConversationIDByName(ctx, env, appID, version, conversationName, userID, connectorID)
 		if err != nil {
 			return nil, err
 		}
-		resolvedAppID = *appID
+		bizID = *appID
 	}
 
 	req := &crossmessage.MessageListRequest{
 		UserID:         userID,
-		AppID:          resolvedAppID,
+		BizID:          bizID,
 		ConversationID: conversationID,
 	}
 

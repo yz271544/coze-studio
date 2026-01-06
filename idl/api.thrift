@@ -16,11 +16,11 @@ include "./passport/passport.thrift"
 include "./workflow/workflow_svc.thrift"
 include "./app/bot_open_api.thrift"
 include "./upload/upload.thrift"
+include "./admin/config.thrift"
 include "./portal/portal.thrift"
 
 
 namespace go coze
-
 
 service IntelligenceService extends intelligence.IntelligenceService {}
 service ConversationService extends conversation_service.ConversationService {}
@@ -39,4 +39,5 @@ service WorkflowService extends workflow_svc.WorkflowService {}
 service KnowledgeService extends knowledge_svc.DatasetService {}
 service BotOpenApiService extends bot_open_api.BotOpenApiService {}
 service UploadService extends upload.UploadService {}
+service ConfigService extends config.ConfigService {}
 service PortalService extends portal.PortalService {}

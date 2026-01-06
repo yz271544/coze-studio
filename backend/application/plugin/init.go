@@ -21,18 +21,15 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/coze-dev/coze-studio/backend/application/base/appinfra"
-	"github.com/coze-dev/coze-studio/backend/domain/workflow/entity"
 	"gorm.io/gorm"
 
 	"github.com/coze-dev/coze-studio/backend/domain/plugin/conf"
-	pluginConf "github.com/coze-dev/coze-studio/backend/domain/plugin/conf"
 	"github.com/coze-dev/coze-studio/backend/domain/plugin/repository"
 	"github.com/coze-dev/coze-studio/backend/domain/plugin/service"
 	search "github.com/coze-dev/coze-studio/backend/domain/search/service"
 	user "github.com/coze-dev/coze-studio/backend/domain/user/service"
-	"github.com/coze-dev/coze-studio/backend/infra/contract/idgen"
-	"github.com/coze-dev/coze-studio/backend/infra/contract/storage"
+	"github.com/coze-dev/coze-studio/backend/infra/idgen"
+	"github.com/coze-dev/coze-studio/backend/infra/storage"
 	"github.com/coze-dev/coze-studio/backend/pkg/errorx"
 	"github.com/coze-dev/coze-studio/backend/pkg/lang/slices"
 	"github.com/coze-dev/coze-studio/backend/types/errno"
@@ -46,13 +43,8 @@ type ServiceComponents struct {
 	UserSVC  user.User
 }
 
-func InitService(ctx context.Context, components *ServiceComponents, infra *appinfra.AppDependencies) (*PluginApplicationService, error) {
-	err := pluginConf.InitConfig(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	err = entity.InitConfig(ctx, infra)
+func InitService(ctx context.Context, components *ServiceComponents) (*PluginApplicationService, error) {
+	err := conf.InitConfig(ctx)
 	if err != nil {
 		return nil, err
 	}
