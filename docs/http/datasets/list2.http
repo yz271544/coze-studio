@@ -1,0 +1,9 @@
+### datasets list
+GET http://{{host}}:{{port}}/v1/datasets
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+{
+  "space_id": "7562462689922908160"
+}
+###

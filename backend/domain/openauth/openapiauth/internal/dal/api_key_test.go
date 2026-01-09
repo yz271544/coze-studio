@@ -29,8 +29,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/coze-dev/coze-studio/backend/infra/impl/cache/redis"
-	"github.com/coze-dev/coze-studio/backend/infra/impl/idgen"
+	"github.com/coze-dev/coze-studio/backend/infra/cache/impl/redis"
+	"github.com/coze-dev/coze-studio/backend/infra/idgen/impl/idgen"
 	"github.com/coze-dev/coze-studio/backend/pkg/encrypt"
 )
 
@@ -245,7 +245,9 @@ func TestAesEncryptDeterministic(t *testing.T) {
 	customSeed := "Crmmw@B!H4g$N&uk"
 	os.Setenv("API_KEY_ENCRYPT_SEED", customSeed)
 
-	plaintext := "pat_a70feb2bec4e7dc979721d9b439be33d6e584298af4ddf7bf05694b00c60a870"
+	//plaintext := "pat_a70feb2bec4e7dc979721d9b439be33d6e584298af4ddf7bf05694b00c60a870"
+	plaintext := "pat_1c6c5adb2aa74e5d0ee7104e9af514e58180e4e50525cbac0e4564cd514928c9"
+
 	encrypted1 := encrypt.EncryptAesAPIKey(plaintext)
 	fmt.Println("第一次加密后的apiKey:", encrypted1)
 
@@ -257,4 +259,7 @@ func TestAesEncryptDeterministic(t *testing.T) {
 	} else {
 		fmt.Println("两次加密结果一致，确定性加密")
 	}
+
+	decryptKey := encrypt.DecryptAesAPIKey("d9c7922c3091432f49600dca4c25577b81a2a47eb228bcd7155c6ed3091ca41fc7c4558e9ca1e5c2a56b737a11b20c5a5ef0a5d737410f71b2ab1043c80e3d8ebfd29026b944e19a2eb2432480243175b6d171c4f17263861d23fa4d85eb6e73")
+	fmt.Println("解密后的apiKey:", decryptKey)
 }

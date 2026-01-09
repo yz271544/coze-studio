@@ -1,31 +1,31 @@
 ### GET portal oath2 token exchange
-GET http://{{host}}:{{port}}/api/oauth2/token?code=i05wCwzUT81sWjwbed3Af0C6mJz9PcPCUmCsdrE358WjBE213090ehOnG7au
+GET http://{{host}}:{{port}}/api/oauth2/token?code=bVd1NpsyePyRrT2rENeW8CngJNi9CZki95GIc6O4MuRYwAlfCLOCWhnTafgf
 
 ### Response success
 HTTP/1.1 200 OK
 Server: hertz
-Date: Fri, 17 Oct 2025 15:17:45 GMT
+Date: Tue, 06 Jan 2026 06:38:24 GMT
 Content-Type: application/json; charset=utf-8
-Content-Length: 634
-X-Log-Id: 01f31029-aee5-4cc4-91f2-6e8c65f695fc
-Set-Cookie: session_key=eyJpZCI6NzU2MjIxMDE4OTc0NzY4MzMyOCwiY3JlYXRlZF9hdCI6IjIwMjUtMTAtMTdUMjM6MTc6NDUuOTQ5MTkyNTYyKzA4OjAwIiwiZXhwaXJlc19hdCI6IjIwMjUtMTEtMTZUMjM6MTc6NDUuOTQ5MTkyNjk5KzA4OjAwIn2RwfauPgMuOCGoPsXULTwAuAl6yovRLeoMvCwMpa4W_Q; max-age=2592000; domain=127.0.0.1:8888; path=/; HttpOnly; SameSite
+Content-Length: 660
+X-Log-Id: 1d92ae82-dc48-455c-9cdc-d885b1753b8f
+Set-Cookie: session_key=eyJpZCI6NzU5MjEzNDI1MjcyOTIwNDczNiwiY3JlYXRlZF9hdCI6IjIwMjYtMDEtMDZUMDY6Mzg6MjQuNzg5MDI3MDY0WiIsImV4cGlyZXNfYXQiOiIyMDI2LTAyLTA1VDA2OjM4OjI0Ljc4OTAyNzM2WiJ9usapE2vNVx9Pve8i0hfD3CrSdXcCC2du6yA_RBraH4g; max-age=2592000; domain=10.131.40.17; path=/; HttpOnly; SameSite
 
 {
   "data": {
-    "user_id_str": "7562103306177216512",
-    "name": "admin",
+    "user_id_str": "7562462689914519552",
+    "name": "疯狂的狮子Li",
     "user_unique_name": "admin",
-    "email": "admin@bonc.com.cn",
+    "email": "crazyLionLi@163.com",
     "description": "",
-    "avatar_url": "http://localhost:9000/opencoze/default_icon/user_default_icon.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20251017%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251017T151745Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=b5cb709b9e678f4e93fd99ebc5e0194791388271fe3fd2fbcef2d0286602f2d1",
-    "screen_name": "admin",
+    "avatar_url": "http://10.131.40.17:49000/opencoze/default_icon/user_default_icon.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=minioadmin%2F20260106%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260106T063824Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=e86e84818cc219e259893d9b231d26a2f166130ae46ea3b659c83bde5087ccd3",
+    "screen_name": "疯狂的狮子Li",
     "app_user_info": {
       "user_unique_name": "admin"
     },
     "locale": "zh-CN",
-    "user_create_time": 1760689380
+    "user_create_time": 1760773055
   },
-  "code": 200,
-  "msg": "ok"
+  "code": 0,
+  "msg": ""
 }
 ###

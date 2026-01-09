@@ -135,8 +135,8 @@ func OpenapiAuthMW() app.HandlerFunc {
 		md5Key := hex.EncodeToString(md5Hash[:])
 		apiKeyInfo, err := openauth.OpenAuthApplication.CheckPermission(ctx, md5Key)
 		*/
-		decryptAesAPIKey := encrypt.EncryptAesAPIKey(apiKey)
-		apiKeyInfo, err := openauth.OpenAuthApplication.CheckPermission(ctx, decryptAesAPIKey)
+		encryptAesAPIKey := encrypt.EncryptAesAPIKey(apiKey)
+		apiKeyInfo, err := openauth.OpenAuthApplication.CheckPermission(ctx, encryptAesAPIKey)
 
 		if err != nil {
 			logs.CtxErrorf(ctx, "OpenAuthApplication.CheckPermission failed, err=%v", err)
