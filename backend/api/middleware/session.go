@@ -18,6 +18,7 @@ package middleware
 
 import (
 	"context"
+	"regexp"
 	"strings"
 
 	"github.com/cloudwego/hertz/pkg/app"
@@ -33,11 +34,12 @@ import (
 	"github.com/coze-dev/coze-studio/backend/types/errno"
 )
 
-var noNeedSessionCheckPath = map[string]bool{
+var noNeedSessionCheckPaths = map[string]bool{
 	"/api/passport/web/email/login/":       true,
 	"/api/passport/web/email/register/v2/": true,
 	"/api/oauth2/token":                    true,
 	"/api/oauth2/logout":                   true,
+	"/api/common/upload/*":                 true,
 }
 
 func SessionAuthMW() app.HandlerFunc {
@@ -48,9 +50,13 @@ func SessionAuthMW() app.HandlerFunc {
 			return
 		}
 
-		if noNeedSessionCheckPath[string(ctx.GetRequest().URI().Path())] {
-			ctx.Next(c)
-			return
+		for rule, isSkip := range noNeedSessionCheckPaths {
+			if regexp.MustCompile(rule).MatchString(string(ctx.GetRequest().URI().Path())) {
+				if isSkip {
+					ctx.Next(c)
+					return
+				}
+			}
 		}
 
 		s := ctx.Cookie(entity.SessionKey)

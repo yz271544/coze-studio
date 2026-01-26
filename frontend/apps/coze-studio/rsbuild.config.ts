@@ -22,7 +22,8 @@ import { GLOBAL_ENVS } from '@coze-arch/bot-env';
 // const API_PROXY_TARGET = `http://172.16.166.35:${
 //   process.env.WEB_SERVER_PORT || 8888
 // }/`;
-const API_PROXY_TARGET = 'http://10.131.40.17:48888/';
+//const API_PROXY_TARGET = 'http://10.131.40.17:48888/';
+const API_PROXY_TARGET = 'http://localhost:8888/';
 
 const mergedConfig = defineConfig({
   server: {

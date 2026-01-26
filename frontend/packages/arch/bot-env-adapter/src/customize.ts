@@ -16,7 +16,11 @@
 
 export const customize = {
   //是否单点门户
-  IS_PORTAL_SINGLE_POINT: true,
+  IS_PORTAL_SINGLE_POINT: false,
+  //local dev
+  // PORTAL_URL: 'http://localhost:8080',
+  // API_MAIN_PREFIX: '',
+
   //门户前端地址(公司)
   //PORTAL_URL: 'http://10.131.40.17:4000',
   //API_MAIN_PREFIX: '',

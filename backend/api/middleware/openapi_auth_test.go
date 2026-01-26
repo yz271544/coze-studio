@@ -19,6 +19,7 @@ package middleware
 import (
 	"fmt"
 	"os"
+	"regexp"
 	"testing"
 
 	"github.com/coze-dev/coze-studio/backend/pkg/encrypt"
@@ -29,5 +30,18 @@ func TestCheckApiKey(t *testing.T) {
 	apiKey1 := "pat_dd16134c44e5426ae65bf3a15f052d0be52bdec36093272b8e9953d0e2e5a452"
 	decryptAesAPIKey := encrypt.EncryptAesAPIKey(apiKey1)
 	fmt.Println(decryptAesAPIKey)
+
+}
+
+func TestMatchPath(t *testing.T) {
+	path := "/api/common/upload/apply_upload_action"
+	
+	rule := "/api/common/upload/*"
+
+	if regexp.MustCompile(rule).MatchString(string(path)) {
+		fmt.Println("match")
+	} else {
+		fmt.Println("not match")
+	}
 
 }
