@@ -148,6 +148,11 @@ export function useCommitAction() {
   };
 
   const viewCommitNewPage = (item: VersionMetaInfo) => {
+    declare const API_MAIN_PREFIX: string;
+    const apiPrefix =
+      typeof API_MAIN_PREFIX !== 'undefined'
+        ? API_MAIN_PREFIX.replace(/\/$/, '')
+        : '';
     const query = new URLSearchParams();
     query.append('space_id', item.space_id || '');
     query.append('workflow_id', item.workflow_id || '');
@@ -163,7 +168,7 @@ export function useCommitAction() {
 
     const targetUrl = `/work_flow?${query.toString()}`;
 
-    window.open(targetUrl, '_blank');
+    window.open(`${apiPrefix}${targetUrl}`, '_blank');
   };
 
   const publishPPE = (item: VersionMetaInfo) => {

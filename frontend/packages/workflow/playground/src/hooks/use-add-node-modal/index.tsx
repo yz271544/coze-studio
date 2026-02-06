@@ -46,6 +46,13 @@ import { createApiNodeInfo, createSubWorkflowNodeInfo } from './helper';
 
 const { Text } = Typography;
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 /**
  * Result when subprocess, plug-in node is closed
  */
@@ -151,7 +158,7 @@ export const useAddNodeModal = (prevAddNodeRef: {
                 color="primary"
                 onClick={() => {
                   window.open(
-                    `/work_flow?space_id=${spaceId}&workflow_id=${val.workflow_id}`,
+                    `${apiPrefix}/work_flow?space_id=${spaceId}&workflow_id=${val.workflow_id}`,
                   );
                 }}
               >

@@ -26,6 +26,13 @@ import { PlaygroundApi } from '@coze-arch/bot-api';
 import { SelectorItem } from '../selector-item';
 import { ItemGridView } from '../item-grid-view';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 interface IMoveDetailPaneProps {
   targetSpace: BotSpace | null;
   botID: string;
@@ -105,7 +112,7 @@ export function MoveDetailPane(props: IMoveDetailPaneProps) {
                   }),
                 )}
                 onResourceClick={(id, spaceID) => {
-                  window.open(`/space/${spaceID}/plugin/${id}`);
+                  window.open(`${apiPrefix}/space/${spaceID}/plugin/${id}`);
                 }}
               />
             ) : null}
@@ -120,7 +127,7 @@ export function MoveDetailPane(props: IMoveDetailPaneProps) {
                 )}
                 onResourceClick={(id, spaceID) => {
                   window.open(
-                    `/work_flow?space_id=${spaceID}&workflow_id=${id}`,
+                    `${apiPrefix}/work_flow?space_id=${spaceID}&workflow_id=${id}`,
                   );
                 }}
               />
@@ -135,7 +142,7 @@ export function MoveDetailPane(props: IMoveDetailPaneProps) {
                   }),
                 )}
                 onResourceClick={(id, spaceID) => {
-                  window.open(`/space/${spaceID}/knowledge/${id}`);
+                  window.open(`${apiPrefix}/space/${spaceID}/knowledge/${id}`);
                 }}
               />
             ) : null}

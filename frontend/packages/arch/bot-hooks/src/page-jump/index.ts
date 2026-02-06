@@ -25,6 +25,8 @@ import {
   type SceneParamTypeMap,
 } from './config';
 
+declare const API_MAIN_PREFIX: string;
+
 export { PageType, SceneType };
 
 /**
@@ -52,7 +54,16 @@ export function usePageJumpService(): {
       if (
         (param as SceneParamTypeMap<SceneType.BOT__VIEW__WORKFLOW>)?.newWindow
       ) {
-        window.open(url, '_blank');
+        let targetUrl = url;
+        if (
+          typeof API_MAIN_PREFIX !== 'undefined' &&
+          API_MAIN_PREFIX &&
+          targetUrl.startsWith('/') &&
+          !targetUrl.startsWith('//')
+        ) {
+          targetUrl = `${API_MAIN_PREFIX.replace(/\/$/, '')}${targetUrl}`;
+        }
+        window.open(targetUrl, '_blank');
       } else {
         navigate(url, { state: { ...param, scene: sceneType } });
       }

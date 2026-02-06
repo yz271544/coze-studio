@@ -38,6 +38,13 @@ import { BizResourceTypeEnum } from '@/resource-folder-coze';
 
 import { useOpenResource } from './use-open-resource';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 export const useResourceCopyDispatch = () => {
   const modalService = useIDEService<ModalService>(ModalService);
   const refetch = usePrimarySidebarStore(state => state.refetch);
@@ -71,10 +78,12 @@ export const useResourceCopyDispatch = () => {
       });
     } else {
       if (resourceType === BizResourceTypeEnum.Workflow) {
-        window.open(`/work_flow?space_id=${spaceId}&workflow_id=${resId}`);
+        window.open(
+          `${apiPrefix}/work_flow?space_id=${spaceId}&workflow_id=${resId}`,
+        );
       } else {
         window.open(
-          `/space/${spaceId}/${resourceType}/${resId}?from=project`,
+          `${apiPrefix}/space/${spaceId}/${resourceType}/${resId}?from=project`,
           '_blank',
         );
       }

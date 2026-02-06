@@ -27,6 +27,13 @@ import { filterUnnecessaryContentFromSlice } from './helpers/filter-unnecessary-
 
 import styles from './index.module.less';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 export interface LLMOutput {
   meta: {
     dataset: {
@@ -134,7 +141,7 @@ function RecallSlice(props: { llmOutput: LLMOutput; index: number }) {
                 });
               }
               window.open(
-                `${origin}/space/${spaceId}/knowledge/${meta.dataset.id}?first_auto_open_edit_document_id=${meta.document.id}`,
+                `${origin}${apiPrefix}/space/${spaceId}/knowledge/${meta.dataset.id}?first_auto_open_edit_document_id=${meta.document.id}`,
                 '_blank',
               );
             }}

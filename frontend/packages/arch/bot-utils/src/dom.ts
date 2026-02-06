@@ -47,6 +47,8 @@ export function closestScrollableElement(element: HTMLElement) {
   return htmlElement;
 }
 
+declare const API_MAIN_PREFIX: string;
+
 // Solve browser interception window.open behavior, interface catch jump error default page
 export const openNewWindow = async (
   callbackUrl: () => Promise<string> | string,
@@ -63,6 +65,14 @@ export const openNewWindow = async (
   }
 
   if (newWindow) {
+    if (
+      typeof API_MAIN_PREFIX !== 'undefined' &&
+      API_MAIN_PREFIX &&
+      url.startsWith('/') &&
+      !url.startsWith('//')
+    ) {
+      url = `${API_MAIN_PREFIX.replace(/\/$/, '')}${url}`;
+    }
     newWindow.location = url;
   }
 };

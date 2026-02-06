@@ -17,6 +17,13 @@
 import type { DynamicParams } from '@coze-arch/bot-typings/teamspace';
 import { useParams } from 'react-router-dom';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 export const useOpenWorkflowDetail = () => {
   const { bot_id: botId } = useParams<DynamicParams>();
 
@@ -40,7 +47,7 @@ export const useOpenWorkflowDetail = () => {
       query.append('space_id', spaceId ?? '');
       query.append('workflow_id', workflowId);
       query.append('from', 'createSuccess');
-      window.open(`/work_flow?${query.toString()}`, '_blank');
+      window.open(`${apiPrefix}/work_flow?${query.toString()}`, '_blank');
     }
   };
   return openWorkflowDetailPage;

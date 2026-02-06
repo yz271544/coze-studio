@@ -37,6 +37,13 @@ interface WorkflowReferences {
   workflowList?: Workflow[];
 }
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 const ReferencingList: FC<
   WorkflowReferences & {
     onClose: () => void;
@@ -88,7 +95,7 @@ const ReferencingList: FC<
                   space_id: workflow.space_id ?? '',
                   workflow_id: workflow.workflow_id ?? '',
                 });
-                window.open(referencesUrl, '_blank');
+                window.open(`${apiPrefix}${referencesUrl}`, '_blank');
               }}
             >
               {I18n.t('binding_view_card')}

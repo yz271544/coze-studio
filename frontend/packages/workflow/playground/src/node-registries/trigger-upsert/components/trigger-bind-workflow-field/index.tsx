@@ -30,6 +30,13 @@ import { useGlobalState } from '@/hooks';
 import { IconNameDescCard } from '@/form-extensions/components/icon-name-desc-card';
 import { withField, useField } from '@/form';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 interface TriggerBindWorkflowFieldProps {
   selectedWorkflowInfo?: BotPluginWorkFlowItem;
   className?: string;
@@ -135,7 +142,7 @@ export const TriggerBindWorkflowField =
                     projectApi?.navigate(`/workflow/${value}`);
                   } else {
                     window.open(
-                      `/work_flow?space_id=${spaceId}&workflow_id=${value}`,
+                      `${apiPrefix}/work_flow?space_id=${spaceId}&workflow_id=${value}`,
                       '_blank',
                     );
                   }

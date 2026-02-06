@@ -35,6 +35,13 @@ import { useGlobalState, useDataSetInfos, useSpaceId } from '@/hooks';
 import { LibrarySelect } from '../library-select';
 import { useDouyinKnowledgeListModal } from './use-douyin-knowledge-list-modal';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 export const DatasetSelect = ({
   value: _value,
   onChange,
@@ -164,7 +171,7 @@ export const DatasetSelect = ({
           IDENav?.(`/knowledge/${id}?module=upload&type=${unitType}`);
         } else if (newWindowRef.current) {
           if (id) {
-            newWindowRef.current.location = `/space/${spaceID}/knowledge/${id}/upload?type=${unitType}`;
+            newWindowRef.current.location = `${apiPrefix}/space/${spaceID}/knowledge/${id}/upload?type=${unitType}`;
           } else {
             newWindowRef.current.close();
           }

@@ -36,6 +36,13 @@ import { useNavigateWorkflowEditPage } from '@coze-agent-ide/navigate';
 import { Toast, Space, Typography, Button } from '@coze-arch/coze-design';
 const { Text } = Typography;
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 export interface UseWorkFlowListReturnValue {
   node: ReactNode;
   open: () => void;
@@ -139,7 +146,7 @@ export const useBotWorkFlowListModal = ({
       });
     } else {
       window.open(
-        `/store/workflow/${val.item.meta_info.entity_id}?workflow_id=true`,
+        `${apiPrefix}/store/workflow/${val.item.meta_info.entity_id}?workflow_id=true`,
         '_blank',
       );
     }
@@ -161,7 +168,7 @@ export const useBotWorkFlowListModal = ({
               color="primary"
               onClick={() => {
                 window.open(
-                  `/work_flow?space_id=${spaceId}&workflow_id=${val.workflow_id}`,
+                  `${apiPrefix}/work_flow?space_id=${spaceId}&workflow_id=${val.workflow_id}`,
                 );
               }}
             >

@@ -43,7 +43,17 @@ export const HelpLinkButton = ({
         : helpLink({
             apiName: get(nodeData, 'apiName') || '',
           });
-    window.open(path, '_blank');
+    let targetUrl = path;
+    if (
+      typeof API_MAIN_PREFIX !== 'undefined' &&
+      API_MAIN_PREFIX &&
+      typeof targetUrl === 'string' &&
+      targetUrl.startsWith('/') &&
+      !targetUrl.startsWith('//')
+    ) {
+      targetUrl = `${API_MAIN_PREFIX.replace(/\/$/, '')}${targetUrl}`;
+    }
+    window.open(targetUrl, '_blank');
   };
   return (
     <>

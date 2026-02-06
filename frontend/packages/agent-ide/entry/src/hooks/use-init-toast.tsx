@@ -24,6 +24,13 @@ import { ProductEntityType } from '@coze-arch/bot-api/product_api';
 import { useNavigate } from 'react-router-dom';
 const { Text } = Typography;
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const useInitToast = (spaceId: any) => {
   const navigate = useNavigate();
@@ -49,7 +56,7 @@ export const useInitToast = (spaceId: any) => {
               color="primary"
               onClick={() => {
                 window.open(
-                  `/work_flow?space_id=${spaceId}&workflow_id=${entity_id}`,
+                  `${apiPrefix}/work_flow?space_id=${spaceId}&workflow_id=${entity_id}`,
                 );
               }}
             >

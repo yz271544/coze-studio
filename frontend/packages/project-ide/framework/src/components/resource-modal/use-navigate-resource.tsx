@@ -16,6 +16,13 @@
 
 import { ResType } from '@coze-arch/bot-api/plugin_develop';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 export const useNavigateResource =
   ({
     resourceId,
@@ -29,21 +36,23 @@ export const useNavigateResource =
   () => {
     switch (resourceType) {
       case ResType.Plugin:
-        window.open(`/space/${spaceId}/plugin/${resourceId}`);
+        window.open(`${apiPrefix}/space/${spaceId}/plugin/${resourceId}`);
         break;
       case ResType.Workflow:
       case ResType.Imageflow:
-        window.open(`/work_flow?workflow_id=${resourceId}&space_id=${spaceId}`);
+        window.open(
+          `${apiPrefix}/work_flow?workflow_id=${resourceId}&space_id=${spaceId}`,
+        );
         break;
       case ResType.Knowledge:
-        window.open(`/space/${spaceId}/knowledge/${resourceId}`);
+        window.open(`${apiPrefix}/space/${spaceId}/knowledge/${resourceId}`);
         break;
       case ResType.UI:
-        window.open(`/space/${spaceId}/widget/${resourceId}`);
+        window.open(`${apiPrefix}/space/${spaceId}/widget/${resourceId}`);
         break;
       case ResType.Database:
         window.open(
-          `/space/${spaceId}/database/${resourceId}?page_mode=normal`,
+          `${apiPrefix}/space/${spaceId}/database/${resourceId}?page_mode=normal`,
         );
         break;
       default:

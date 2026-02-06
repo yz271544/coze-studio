@@ -48,6 +48,13 @@ import styles from './index.module.less';
 
 const { Text } = Typography;
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 export interface DatasetCardListVerticalOperations {
   onAdd: (dataset: Dataset) => void | Promise<void>;
   onRemove: (dataset: Dataset) => void | Promise<void>;
@@ -159,7 +166,7 @@ export const KnowledgeCardListVertical: FC<DatasetCardListVerticalProps> = ({
     if (onClickKnowledgeDetail) {
       onClickKnowledgeDetail(id);
     } else {
-      window.open(`/space/${spaceId}/knowledge/${id}`);
+      window.open(`${apiPrefix}/space/${spaceId}/knowledge/${id}`);
     }
   };
 

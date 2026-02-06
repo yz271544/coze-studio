@@ -20,6 +20,13 @@ import { Toast } from '@coze-arch/coze-design';
 
 import { useGlobalState, useScrollToNode } from '@/hooks';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 export interface GotoParams {
   nodeId: string;
   workflowId: string;
@@ -56,7 +63,7 @@ export const useGotoNode = () => {
       `/work_flow?space_id=${spaceId}&workflow_id=${workflowId}` +
       `&node_id=${nodeId}&execute_id=${executeId}&sub_execute_id=${subExecuteId}`;
 
-    window.open(url);
+    window.open(`${apiPrefix}${url}`);
   };
 
   const goto = async (params: GotoParams) => {

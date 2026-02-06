@@ -20,6 +20,13 @@ import {
   type ProductInfo,
 } from '@coze-arch/bot-api/product_api';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 export interface RecommendAreaRef {
   getResultList: () => ProductInfo[];
   isLoading: () => boolean;
@@ -69,7 +76,7 @@ export const getEntityUrl = (
     case ProductEntityType.SaasPlugin:
       return id
         ? `https://www.coze.cn/store/plugin/${id}${fromQuery}`
-        : '/explore/plugin';
+        : `${apiPrefix}/explore/plugin`;
     default:
       return '#';
   }

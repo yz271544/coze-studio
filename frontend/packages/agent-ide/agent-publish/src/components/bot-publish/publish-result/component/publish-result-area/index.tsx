@@ -95,7 +95,14 @@ export const PublishResultArea = (props: PublishStatusProp) => {
         {record.bind_type === BindType.ApiBind ? (
           <UIButton
             theme="borderless"
-            onClick={() => window.open('/docs/developer_guides')}
+            onClick={() => {
+              declare const API_MAIN_PREFIX: string;
+              const apiPrefix =
+                typeof API_MAIN_PREFIX !== 'undefined'
+                  ? API_MAIN_PREFIX.replace(/\/$/, '')
+                  : '';
+              window.open(`${apiPrefix}/docs/developer_guides`);
+            }}
           >
             {I18n.t('coze_api_instru')}
           </UIButton>

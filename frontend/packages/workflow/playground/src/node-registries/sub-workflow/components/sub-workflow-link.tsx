@@ -24,6 +24,13 @@ import { useGlobalState } from '@/hooks';
 
 import { type SubWorkflowDetailDTO, type Identifier } from '../types';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 export const SubWorkflowLink: FC<{
   workflowDetail: SubWorkflowDetailDTO;
   identifier: Identifier;
@@ -71,7 +78,7 @@ export const SubWorkflowLink: FC<{
       if (commitId) {
         url += `&version=${commitId}`;
       }
-      window.open(url, '_blank');
+      window.open(`${apiPrefix}${url}`, '_blank');
     }
   };
 

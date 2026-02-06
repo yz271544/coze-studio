@@ -20,6 +20,13 @@ import { EVENT_NAMES, sendTeaEvent } from '@coze-arch/bot-tea';
 import { useCreateProjectModal } from '@coze-studio/project-entity-adapter';
 import { cozeMitt } from '@coze-common/coze-mitt';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 export const useCreateBotAction = ({
   autoCreate,
   urlSearch,
@@ -44,7 +51,7 @@ export const useCreateBotAction = ({
     bizCreateFrom: 'navi',
     selectSpace: true,
     onCreateBotSuccess: (botId, targetSpaceId) => {
-      let url = `/space/${targetSpaceId}/bot/${botId}`;
+      let url = `${apiPrefix}/space/${targetSpaceId}/bot/${botId}`;
       if (autoCreate) {
         url += urlSearch;
       }
@@ -78,7 +85,7 @@ export const useCreateBotAction = ({
       destroyWindow();
     },
     onCreateProjectSuccess: ({ projectId, spaceId }) => {
-      const baseUrl = `/space/${spaceId}/project-ide/${projectId}`;
+      const baseUrl = `${apiPrefix}/space/${spaceId}/project-ide/${projectId}`;
 
       if (!newWindowRef.current) {
         return;
@@ -91,7 +98,7 @@ export const useCreateBotAction = ({
     onCopyProjectTemplateSuccess: param => {
       cozeMitt.emit('createProjectByCopyTemplateFromSidebar', param);
       if (newWindowRef.current) {
-        newWindowRef.current.location = `/space/${param.toSpaceId}/develop`;
+        newWindowRef.current.location = `${apiPrefix}/space/${param.toSpaceId}/develop`;
       }
     },
   });

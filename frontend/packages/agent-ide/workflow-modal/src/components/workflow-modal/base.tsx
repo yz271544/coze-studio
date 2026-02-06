@@ -33,6 +33,13 @@ import { type WorkFlowItemType } from '@coze-studio/bot-detail-store';
 import { useNavigateWorkflowEditPage } from '@coze-agent-ide/navigate';
 import { Toast, Space, Typography, Button } from '@coze-arch/coze-design';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 const { Text } = Typography;
 
 /**
@@ -77,7 +84,7 @@ export function BotWorkflowModal({
       });
     } else {
       window.open(
-        `/template/workflow/${val.item.meta_info.id}?entity_id=${ProductEntityType.WorkflowTemplateV2}`,
+        `${apiPrefix}/template/workflow/${val.item.meta_info.id}?entity_id=${ProductEntityType.WorkflowTemplateV2}`,
         '_blank',
       );
     }
@@ -97,7 +104,7 @@ export function BotWorkflowModal({
               color="primary"
               onClick={() => {
                 window.open(
-                  `/work_flow?space_id=${spaceId}&workflow_id=${val.workflow_id}`,
+                  `${apiPrefix}/work_flow?space_id=${spaceId}&workflow_id=${val.workflow_id}`,
                 );
               }}
             >

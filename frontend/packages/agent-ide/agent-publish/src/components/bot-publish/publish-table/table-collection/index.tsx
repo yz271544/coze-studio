@@ -263,7 +263,14 @@ function TableTitle({ type }: { type: 'connector' | 'api' }) {
           <Typography.Text
             link
             size="small"
-            onClick={() => window.open('/docs/guides/token')}
+            onClick={() => {
+              declare const API_MAIN_PREFIX: string;
+              const apiPrefix =
+                typeof API_MAIN_PREFIX !== 'undefined'
+                  ? API_MAIN_PREFIX.replace(/\/$/, '')
+                  : '';
+              window.open(`${apiPrefix}/docs/guides/token`);
+            }}
           >
             {I18n.t('Coze_token_title')}
           </Typography.Text>

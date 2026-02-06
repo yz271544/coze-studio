@@ -32,6 +32,13 @@ function getJumpDetailText() {
   return I18n.t('mkpl_plugin_detail', {}, 'Plugin Detail');
 }
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 export const PluginLink = ({
   identifier,
 }: {
@@ -84,7 +91,7 @@ export const PluginLink = ({
         storePluginId && !noNeedQuery
           ? `/store/plugin/${storePluginId}` // Other status (on the shelves, off the shelves, under review)
           : `/space/${spaceId}/plugin/${pluginId}`; // Not on the shelves
-      window.open(url, '_blank');
+      window.open(`${apiPrefix}${url}`, '_blank');
     }
     e.stopPropagation();
   };

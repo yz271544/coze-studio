@@ -28,6 +28,13 @@ import { CreateFormPluginModal } from '../../bot_edit';
 
 import s from './index.module.less';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 export interface PluginModalSiderProp {
   query: PluginQuery;
   setQuery: (value: Partial<PluginQuery>, refreshPage?: boolean) => void;
@@ -110,7 +117,7 @@ export const PluginModalSider: FC<PluginModalSiderProp> = ({
                   setShowFormPluginModel(true);
                   return;
                 }
-                window.open(`/space/${id}/library?type=1`);
+                window.open(`${apiPrefix}/space/${id}/library?type=1`);
               }}
             >
               {I18n.t('plugin_create')}

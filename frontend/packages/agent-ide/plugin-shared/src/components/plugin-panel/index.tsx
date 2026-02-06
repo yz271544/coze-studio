@@ -93,6 +93,14 @@ import {
   PluginType as ProductPluginType,
 } from '@coze-arch/bot-api/product_api';
 import { PluginAuthMode } from '../../types/auth-mode';
+
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 export interface PluginPanelProps extends PluginModalModeProps {
   info: PluginInfoForPlayground & {
     listed_at?: Int64;
@@ -349,7 +357,7 @@ export const PluginPanel: React.FC<PluginPanelProps> = ({
                         c_position: index,
                       });
                       window.open(
-                        `/store/plugin/${productId}?from=add_plugin_menu`,
+                        `${apiPrefix}/store/plugin/${productId}?from=add_plugin_menu`,
                       );
                     }}
                   />

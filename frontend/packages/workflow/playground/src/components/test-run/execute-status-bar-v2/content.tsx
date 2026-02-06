@@ -51,6 +51,13 @@ interface ExecuteStatusBarProps {
 
 const { Text } = Typography;
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 export const ExecuteStatusBarContent: React.FC<ExecuteStatusBarProps> = ({
   node,
 }) => {
@@ -193,7 +200,7 @@ export const ExecuteStatusBarContent: React.FC<ExecuteStatusBarProps> = ({
         data: { value: 'testrun' },
       });
     } else {
-      window.open(`/space/${spaceId}/project-ide/${runProjectId}/session`);
+      window.open(`${apiPrefix}/space/${spaceId}/project-ide/${runProjectId}/session`);
     }
   };
 

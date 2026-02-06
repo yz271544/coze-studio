@@ -21,6 +21,8 @@ import { Space } from '@coze-arch/bot-semi';
 
 import s from './index.module.less';
 
+declare const API_MAIN_PREFIX: string;
+
 export interface LinkListItem {
   extra?: string;
   icon?: ReactNode;
@@ -57,7 +59,16 @@ export const LinkList = ({
           )}
           onClick={() => {
             if (item.link) {
-              window.open(item.link);
+              let url = item.link;
+              if (
+                typeof API_MAIN_PREFIX !== 'undefined' &&
+                API_MAIN_PREFIX &&
+                url.startsWith('/') &&
+                !url.startsWith('//')
+              ) {
+                url = `${API_MAIN_PREFIX.replace(/\/$/, '')}${url}`;
+              }
+              window.open(url);
             } else {
               item.onClick?.();
             }

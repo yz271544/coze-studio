@@ -50,6 +50,13 @@ import {
 } from '../type';
 import { reporter, wait } from '../../utils';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 /**
  * special error code
  * - 788664021: Due to model reasons, replicating workflows in the store is not currently supported
@@ -245,7 +252,7 @@ export function useWorkflowAction({
     botId && query.append('bot_id', botId);
     query.append('space_id', context?.spaceId ?? '');
     query.append('workflow_id', wId);
-    window.open(`/work_flow?${query.toString()}`, '_blank');
+    window.open(`${apiPrefix}/work_flow?${query.toString()}`, '_blank');
   }
 
   const dupProduct = async () => {
@@ -317,7 +324,7 @@ export function useWorkflowAction({
                 color="primary"
                 onClick={() => {
                   window.open(
-                    `/work_flow?space_id=${context.spaceId}&workflow_id=${newWorkflow.workflow_id}&from=dupSuccess`,
+                    `${apiPrefix}/work_flow?space_id=${context.spaceId}&workflow_id=${newWorkflow.workflow_id}&from=dupSuccess`,
                   );
                 }}
               >
@@ -415,7 +422,7 @@ export function useWorkflowAction({
                 color="primary"
                 onClick={() => {
                   window.open(
-                    `/work_flow?space_id=${context.spaceId}&workflow_id=${newWorkflow.workflow_id}`,
+                    `${apiPrefix}/work_flow?space_id=${context.spaceId}&workflow_id=${newWorkflow.workflow_id}`,
                   );
                 }}
               >
@@ -551,7 +558,7 @@ export function useWorkflowAction({
       openWorkflowDetailPage(data);
     } else {
       window.open(
-        `/template/workflow/${data.meta_info.id}?entity_id=${ProductEntityType.WorkflowTemplateV2}`,
+        `${apiPrefix}/template/workflow/${data.meta_info.id}?entity_id=${ProductEntityType.WorkflowTemplateV2}`,
         '_blank',
       );
     }

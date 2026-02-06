@@ -36,6 +36,13 @@ import { LayoutPanelKey } from '@/constants';
 import { useScrollToError } from '../test-run/execute-result/execute-result-side-sheet/hooks/use-scroll-to-error';
 import { PanelWrap, PANEL_PADDING } from '../float-layout';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 export const ProblemPanel = () => {
   const floatLayoutService = useFloatLayoutService();
   const globalState = useGlobalState();
@@ -79,7 +86,7 @@ export const ProblemPanel = () => {
       const url =
         `/work_flow?space_id=${globalState.spaceId}&workflow_id=${globalState.workflowId}` +
         `&node_id=${problem.nodeId}`;
-      window.open(url);
+      window.open(`${apiPrefix}${url}`);
     },
   );
 

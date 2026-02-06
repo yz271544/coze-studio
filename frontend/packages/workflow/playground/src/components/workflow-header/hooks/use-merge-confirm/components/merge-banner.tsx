@@ -23,6 +23,13 @@ import { getWorkflowUrl } from '../../../../../utils/get-workflow-url';
 
 const { Text } = Typography;
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 const MergeBanner = () => {
   const { workflowId, spaceId, hasConflict, submitDiff } = useMerge();
 
@@ -35,7 +42,7 @@ const MergeBanner = () => {
       version: submitCommitId,
     });
 
-    window.open(versionUrl, '_blank');
+    window.open(`${apiPrefix}${versionUrl}`, '_blank');
   };
 
   return submitCommitId ? (

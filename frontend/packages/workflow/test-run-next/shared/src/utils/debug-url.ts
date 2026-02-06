@@ -22,6 +22,13 @@ interface DebugUrlParams {
   subExecuteId?: string;
 }
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 /**
  * Calculate DebugUrl
  */
@@ -34,7 +41,7 @@ const getDebugUrl = (params: DebugUrlParams) => {
     node_id: nodeId || '',
     sub_execute_id: subExecuteId || '',
   });
-  return `/work_flow?${search.toString()}`;
+  return `${apiPrefix}/work_flow?${search.toString()}`;
 };
 
 export const gotoDebugFlow = (params: DebugUrlParams, op?: boolean) => {
@@ -46,7 +53,7 @@ export const gotoDebugFlow = (params: DebugUrlParams, op?: boolean) => {
       node_id: nodeId || '',
       sub_execute_id: subExecuteId || '',
     });
-    window.open(`${window.location.pathname}?${search.toString()}`);
+    window.open(`${apiPrefix}${window.location.pathname}?${search.toString()}`);
   }
   const url = getDebugUrl(params);
   window.open(url);

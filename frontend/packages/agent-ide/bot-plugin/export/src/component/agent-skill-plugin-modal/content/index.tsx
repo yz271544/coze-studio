@@ -66,7 +66,12 @@ const getEmptyConf = (spaceId, isMine, isTeam, isProject) => {
       },
       btn: {
         emptyClick: () => {
-          window.open(`/space/${spaceId}/library?type=1`);
+          declare const API_MAIN_PREFIX: string;
+          const apiPrefix =
+            typeof API_MAIN_PREFIX !== 'undefined'
+              ? API_MAIN_PREFIX.replace(/\/$/, '')
+              : '';
+          window.open(`${apiPrefix}/space/${spaceId}/library?type=1`);
         },
         emptyText: I18n.t('plugin_create'),
       },
@@ -79,7 +84,14 @@ const getEmptyConf = (spaceId, isMine, isTeam, isProject) => {
     },
     btn: {
       emptyClick: () => {
-        window.open('/store/plugin');
+        {
+          declare const API_MAIN_PREFIX: string;
+          const apiPrefix =
+            typeof API_MAIN_PREFIX !== 'undefined'
+              ? API_MAIN_PREFIX.replace(/\/$/, '')
+              : '';
+          window.open(`${apiPrefix}/store/plugin`);
+        }
       },
       emptyText: I18n.t('mkl_plugin_to_plugin_gallery'),
     },

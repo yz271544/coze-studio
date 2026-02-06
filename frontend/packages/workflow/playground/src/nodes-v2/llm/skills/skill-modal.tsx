@@ -46,6 +46,13 @@ import {
 
 import s from './skill-modal.module.less';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 export interface SkillModalProps {
   visible: boolean;
   onSkillsChange: (
@@ -273,7 +280,7 @@ export const SkillModal: FC<SkillModalProps> = props => {
                             );
                           } else if (windowRef.current) {
                             if (id) {
-                              windowRef.current.location = `/space/${spaceID}/knowledge/${id}/upload?type=${unitType}`;
+                              windowRef.current.location = `${apiPrefix}/space/${spaceID}/knowledge/${id}/upload?type=${unitType}`;
                             } else {
                               windowRef.current.close();
                             }

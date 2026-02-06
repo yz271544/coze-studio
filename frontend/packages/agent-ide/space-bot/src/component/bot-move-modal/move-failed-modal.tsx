@@ -35,6 +35,13 @@ import { PlaygroundApi } from '@coze-arch/bot-api';
 
 import { ItemGridView } from './components/item-grid-view';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 interface BotMoveFailedModalOptions {
   /**
    * botInfo
@@ -296,7 +303,7 @@ export function useBotMoveFailedModal(): UseBotMoveFailedModalValue {
                   }),
                 )}
                 onResourceClick={(id, spaceID) => {
-                  window.open(`/space/${spaceID}/plugin/${id}`);
+                  window.open(`${apiPrefix}/space/${spaceID}/plugin/${id}`);
                 }}
                 showStatus
               />
@@ -314,7 +321,7 @@ export function useBotMoveFailedModal(): UseBotMoveFailedModalValue {
                 )}
                 onResourceClick={(id, spaceID) => {
                   window.open(
-                    `/work_flow?space_id=${spaceID}&workflow_id=${id}`,
+                    `${apiPrefix}/work_flow?space_id=${spaceID}&workflow_id=${id}`,
                   );
                 }}
                 showStatus
@@ -332,7 +339,7 @@ export function useBotMoveFailedModal(): UseBotMoveFailedModalValue {
                   }),
                 )}
                 onResourceClick={(id, spaceID) => {
-                  window.open(`/space/${spaceID}/knowledge/${id}`);
+                  window.open(`${apiPrefix}/space/${spaceID}/knowledge/${id}`);
                 }}
                 showStatus
               />

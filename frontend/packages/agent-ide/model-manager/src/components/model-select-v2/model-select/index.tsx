@@ -33,6 +33,13 @@ import {
 
 import { ModelSelectUI, type ModelSelectUIProps } from '../model-select-ui';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 export interface ModelSelectProps extends ModelSelectUIProps {
   /**
    * Whether to allow selection of advanced models/new models, otherwise built-in pop-up blocking
@@ -121,7 +128,7 @@ export function ModelSelect({
                 // This is done to prevent the modal content from jumping during the closed animation
                 setUpgradeModalState(s => ({ ...s, visible: false }));
               } else {
-                window.open('/premium', '_blank');
+                window.open(`${apiPrefix}/premium`, '_blank');
               }
               setUpgradeModalState(s => ({ ...s, visible: false }));
             }}

@@ -40,6 +40,13 @@ import {
 } from '@coze-arch/bot-api/product_api';
 import { ProductApi } from '@coze-arch/bot-api';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 const getSubPath = (type: IntelligenceType | undefined) => {
   if (type === IntelligenceType.Project) {
     return 'project-ide';
@@ -56,7 +63,7 @@ const getIntelligenceNavigateUrl = ({
   type,
 }: Pick<IntelligenceData, 'basic_info' | 'type'>) => {
   const { space_id, id } = basic_info;
-  return `/space/${space_id}/${getSubPath(type)}/${id}`;
+  return `${apiPrefix}/space/${space_id}/${getSubPath(type)}/${id}`;
 };
 
 export const FavoritesListItem: FC<IntelligenceData> = ({

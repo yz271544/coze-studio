@@ -69,6 +69,9 @@ import {
 } from './field-line/require-verify-center';
 import { BaseOutputFieldsTable } from './base-output-fields-table';
 import { BaseInputFieldsTable } from './base-input-fields-table';
+
+declare const API_MAIN_PREFIX: string;
+
 export const JumpButton: FC<{
   url: string;
   completed: boolean;
@@ -76,7 +79,16 @@ export const JumpButton: FC<{
   <Button
     color="secondary"
     onClick={() => {
-      window.open(url);
+      let targetUrl = url;
+      if (
+        typeof API_MAIN_PREFIX !== 'undefined' &&
+        API_MAIN_PREFIX &&
+        targetUrl.startsWith('/') &&
+        !targetUrl.startsWith('//')
+      ) {
+        targetUrl = `${API_MAIN_PREFIX.replace(/\/$/, '')}${targetUrl}`;
+      }
+      window.open(targetUrl);
     }}
     icon={<IconCozLongArrowUp className="rotate-45" />}
     iconPosition="right"

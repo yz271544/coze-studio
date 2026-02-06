@@ -30,6 +30,13 @@ import { type SetterComponentProps } from '@flowgram-adapter/free-layout-editor'
 import { useGlobalState } from '@/hooks';
 import { IconNameDescCard } from '@/form-extensions/components/icon-name-desc-card';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 type TriggerBindWorkflowProps = SetterComponentProps<
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   any,
@@ -140,7 +147,7 @@ export const TriggerBindWorkflow = ({
                 projectApi?.navigate(`/workflow/${value}`);
               } else {
                 window.open(
-                  `/work_flow?space_id=${spaceId}&workflow_id=${value}`,
+                  `${apiPrefix}/work_flow?space_id=${spaceId}&workflow_id=${value}`,
                   '_blank',
                 );
               }

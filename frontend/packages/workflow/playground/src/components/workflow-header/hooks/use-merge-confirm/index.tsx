@@ -31,6 +31,13 @@ import { useMerge } from './use-merge';
 import { MergeProvider } from './merge-context';
 import { MergeFooter } from './components';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 const ModalContent = ({
   onCancel,
   onOk,
@@ -47,7 +54,7 @@ const ModalContent = ({
       version: submitDiff?.schema_dif?.after_commit_id,
     });
 
-    window.open(versionUrl, '_blank');
+    window.open(`${apiPrefix}${versionUrl}`, '_blank');
   };
 
   return (
