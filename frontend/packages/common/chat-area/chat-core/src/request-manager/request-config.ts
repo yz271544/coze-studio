@@ -19,6 +19,13 @@ import { type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import { type DefaultRequestManagerOptions, RequestScene } from './types';
 import { ApiError } from './api-error';
 
+declare const API_MAIN_PREFIX: string;
+
+const apiPrefix =
+  typeof API_MAIN_PREFIX !== 'undefined'
+    ? API_MAIN_PREFIX.replace(/\/$/, '')
+    : '';
+
 const useApiErrorResponseHook = (response: AxiosResponse) => {
   const { data = {} } = response;
   const { code, msg } = data;
@@ -54,39 +61,39 @@ export const getDefaultSceneConfig = (): DefaultRequestManagerOptions => ({
   },
   scenes: {
     [RequestScene.SendMessage]: {
-      url: '/api/conversation/chat',
+      url: `${apiPrefix}/api/conversation/chat`,
       method: 'POST',
     },
     [RequestScene.ResumeMessage]: {
-      url: '/api/conversation/resume_chat',
+      url: `${apiPrefix}/api/conversation/resume_chat`,
       method: 'POST',
     },
     [RequestScene.GetMessage]: {
-      url: '/api/conversation/get_message_list',
+      url: `${apiPrefix}/api/conversation/get_message_list`,
       method: 'POST',
     },
     [RequestScene.ClearHistory]: {
-      url: '/api/conversation/clear_message',
+      url: `${apiPrefix}/api/conversation/clear_message`,
       method: 'POST',
     },
     [RequestScene.ClearMessageContext]: {
-      url: '/api/conversation/create_section',
+      url: `${apiPrefix}/api/conversation/create_section`,
       method: 'POST',
     },
     [RequestScene.DeleteMessage]: {
-      url: '/api/conversation/delete_message',
+      url: `${apiPrefix}/api/conversation/delete_message`,
       method: 'POST',
     },
     [RequestScene.BreakMessage]: {
-      url: '/api/conversation/break_message',
+      url: `${apiPrefix}/api/conversation/break_message`,
       method: 'POST',
     },
     [RequestScene.ReportMessage]: {
-      url: '/api/conversation/message/report',
+      url: `${apiPrefix}/api/conversation/message/report`,
       method: 'POST',
     },
     [RequestScene.ChatASR]: {
-      url: '/api/audio/transcriptions',
+      url: `${apiPrefix}/api/audio/transcriptions`,
       method: 'POST',
     },
   },
