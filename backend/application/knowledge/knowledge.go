@@ -18,10 +18,12 @@ package knowledge
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/bytedance/sonic"
@@ -454,14 +456,46 @@ func (k *KnowledgeApplicationService) CreateDocument(ctx context.Context, req *d
 		if req.GetDocumentBases()[i] == nil {
 			continue
 		}
+
+		sourceInfo := req.GetDocumentBases()[i].GetSourceInfo()
 		docSource := entity.DocumentSourceCustom
-		if req.GetDocumentBases()[i].GetSourceInfo().GetTosURI() != "" {
+		if sourceInfo.GetTosURI() != "" {
 			docSource = entity.DocumentSourceLocal
 		}
+
+		// Handle file_base64 by decoding and setting as RawContent
+		var rawContent string
+		var fileExtension parser.FileExtension
+
+		// If file_base64 is provided, decode it and set as RawContent
+		if sourceInfo.IsSetFileBase64() && sourceInfo.GetFileBase64() != "" {
+			decodedBytes, err := base64.StdEncoding.DecodeString(sourceInfo.GetFileBase64())
+			if err != nil {
+				logs.CtxErrorf(ctx, "decode file_base64 failed, err: %v", err)
+				return dataset.NewCreateDocumentResponse(), fmt.Errorf("decode file_base64 failed: %w", err)
+			}
+			rawContent = string(decodedBytes)
+
+			// Get file extension from FileType or parse from filename
+			if sourceInfo.IsSetFileType() && sourceInfo.GetFileType() != "" {
+				// Remove leading dot if present
+				ext := strings.TrimPrefix(sourceInfo.GetFileType(), ".")
+				fileExtension = parser.FileExtension("." + ext)
+			} else if req.GetDocumentBases()[i].GetName() != "" {
+				fileExtension = parser.FileExtension(GetExtension(req.GetDocumentBases()[i].GetName()))
+			} else {
+				fileExtension = parser.FileExtensionTXT
+			}
+		} else {
+			rawContent = sourceInfo.GetCustomContent()
+			fileExtension = parser.FileExtension(GetExtension(sourceInfo.GetTosURI()))
+		}
+
 		var captionType *dataset.CaptionType
 		if req.GetChunkStrategy() != nil {
 			captionType = req.GetChunkStrategy().CaptionType
 		}
+
 		document := entity.Document{
 			Info: model.Info{
 				Name:      req.GetDocumentBases()[i].GetName(),
@@ -471,9 +505,9 @@ func (k *KnowledgeApplicationService) CreateDocument(ctx context.Context, req *d
 			},
 			KnowledgeID:      req.GetDatasetID(),
 			Type:             convertDocumentTypeDataset2Entity(req.GetFormatType()),
-			RawContent:       req.GetDocumentBases()[i].GetSourceInfo().GetCustomContent(),
-			URI:              req.GetDocumentBases()[i].GetSourceInfo().GetTosURI(),
-			FileExtension:    parser.FileExtension(GetExtension(req.GetDocumentBases()[i].GetSourceInfo().GetTosURI())),
+			RawContent:       rawContent,
+			URI:              sourceInfo.GetTosURI(),
+			FileExtension:    fileExtension,
 			Source:           docSource,
 			IsAppend:         req.GetIsAppend(),
 			ParsingStrategy:  convertParsingStrategy2Entity(req.GetParsingStrategy(), req.GetDocumentBases()[i].TableSheet, captionType, req.GetDocumentBases()[i].FilterStrategy),
