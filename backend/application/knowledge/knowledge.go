@@ -25,6 +25,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/bytedance/sonic"
 
@@ -467,6 +468,7 @@ func (k *KnowledgeApplicationService) CreateDocument(ctx context.Context, req *d
 		// Handle file_base64 by decoding and setting as RawContent
 		var rawContent string
 		var fileExtension parser.FileExtension
+		var fileSize int64
 
 		// If file_base64 is provided, decode it
 		if isFileBase64 {
@@ -486,6 +488,7 @@ func (k *KnowledgeApplicationService) CreateDocument(ctx context.Context, req *d
 				ext = "txt"
 			}
 			fileExtension = parser.FileExtension(ext)
+			fileSize = int64(len(decodedBytes))
 
 			// For plain text formats, use RawContent as string
 			// For binary formats (docx, pdf, xlsx, etc.), upload to storage and use URI
@@ -509,6 +512,7 @@ func (k *KnowledgeApplicationService) CreateDocument(ctx context.Context, req *d
 		} else {
 			rawContent = sourceInfo.GetCustomContent()
 			fileExtension = parser.FileExtension(GetExtension(sourceInfo.GetTosURI()))
+			fileSize = int64(utf8.RuneCountInString(rawContent))
 		}
 
 		var captionType *dataset.CaptionType
@@ -527,6 +531,7 @@ func (k *KnowledgeApplicationService) CreateDocument(ctx context.Context, req *d
 			Type:             convertDocumentTypeDataset2Entity(req.GetFormatType()),
 			RawContent:       rawContent,
 			URI:              sourceInfo.GetTosURI(),
+			Size:             fileSize,
 			FileExtension:    fileExtension,
 			Source:           docSource,
 			IsAppend:         req.GetIsAppend(),
