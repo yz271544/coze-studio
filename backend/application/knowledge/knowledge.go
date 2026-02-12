@@ -459,7 +459,8 @@ func (k *KnowledgeApplicationService) CreateDocument(ctx context.Context, req *d
 
 		sourceInfo := req.GetDocumentBases()[i].GetSourceInfo()
 		docSource := entity.DocumentSourceCustom
-		if sourceInfo.GetTosURI() != "" {
+		isFileBase64 := sourceInfo.IsSetFileBase64() && sourceInfo.GetFileBase64() != ""
+		if sourceInfo.GetTosURI() != "" || isFileBase64 {
 			docSource = entity.DocumentSourceLocal
 		}
 
@@ -467,24 +468,43 @@ func (k *KnowledgeApplicationService) CreateDocument(ctx context.Context, req *d
 		var rawContent string
 		var fileExtension parser.FileExtension
 
-		// If file_base64 is provided, decode it and set as RawContent
-		if sourceInfo.IsSetFileBase64() && sourceInfo.GetFileBase64() != "" {
+		// If file_base64 is provided, decode it
+		if isFileBase64 {
 			decodedBytes, err := base64.StdEncoding.DecodeString(sourceInfo.GetFileBase64())
 			if err != nil {
 				logs.CtxErrorf(ctx, "decode file_base64 failed, err: %v", err)
 				return dataset.NewCreateDocumentResponse(), fmt.Errorf("decode file_base64 failed: %w", err)
 			}
-			rawContent = string(decodedBytes)
 
 			// Get file extension from FileType or parse from filename
+			var ext string
 			if sourceInfo.IsSetFileType() && sourceInfo.GetFileType() != "" {
-				// Remove leading dot if present
-				ext := strings.TrimPrefix(sourceInfo.GetFileType(), ".")
-				fileExtension = parser.FileExtension("." + ext)
+				ext = strings.TrimPrefix(sourceInfo.GetFileType(), ".")
 			} else if req.GetDocumentBases()[i].GetName() != "" {
-				fileExtension = parser.FileExtension(GetExtension(req.GetDocumentBases()[i].GetName()))
+				ext = GetExtension(req.GetDocumentBases()[i].GetName())
 			} else {
-				fileExtension = parser.FileExtensionTXT
+				ext = "txt"
+			}
+			fileExtension = parser.FileExtension(ext)
+
+			// For plain text formats, use RawContent as string
+			// For binary formats (docx, pdf, xlsx, etc.), upload to storage and use URI
+			if isTextExtension(ext) {
+				// Pure text format: use content directly, keep DocSource as Custom
+				rawContent = string(decodedBytes)
+				docSource = entity.DocumentSourceCustom
+			} else {
+				// Binary format: upload to storage and set URI
+				uri := getTosUri(*uid, ext)
+				if err := KnowledgeSVC.storage.PutObject(ctx, uri, decodedBytes); err != nil {
+					logs.CtxErrorf(ctx, "put object failed, err: %v", err)
+					return dataset.NewCreateDocumentResponse(), fmt.Errorf("upload file failed: %w", err)
+				}
+				// Clear rawContent for binary files, use URI instead
+				rawContent = ""
+				// Set URI pointer, will be used for parsing
+				sourceInfo.TosURI = &uri
+				// DocSource stays as Local since URI is now set
 			}
 		} else {
 			rawContent = sourceInfo.GetCustomContent()
@@ -1815,4 +1835,19 @@ func (k *KnowledgeApplicationService) CreateKnowledgeAPI(ctx context.Context, re
 
 type DeleteAppKnowledgeRequest struct {
 	AppID int64 `json:"app_id"`
+}
+
+// isTextExtension checks if the file extension is a text format
+func isTextExtension(ext string) bool {
+	textExtensions := map[string]bool{
+		"txt":  true,
+		"md":   true,
+		"text": true,
+	}
+	return textExtensions[strings.ToLower(ext)]
+}
+
+// getTosUri generates a storage URI for uploaded files
+func getTosUri(uid int64, ext string) string {
+	return fmt.Sprintf("BIZ_BOT_DATASET/%d_%d.%s", uid, time.Now().UnixNano(), ext)
 }
