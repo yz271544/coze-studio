@@ -72,3 +72,5 @@ values-dev.yaml
 
 *.tsbuildinfo
 .trae/*
+
+docs/pytest/

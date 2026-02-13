@@ -22,8 +22,10 @@ import { GLOBAL_ENVS } from '@coze-arch/bot-env';
 // const API_PROXY_TARGET = `http://172.16.166.35:${
 //   process.env.WEB_SERVER_PORT || 8888
 // }/`;
-const API_PROXY_TARGET = 'http://10.131.40.17:48888/';
+
 //const API_PROXY_TARGET = 'http://localhost:8888/';
+// const API_PROXY_TARGET = 'http://10.131.40.17:48888/';
+const API_PROXY_TARGET = 'http://10.212.102.206:30500/JZLLM/sxcoze/';
 
 const mergedConfig = defineConfig({
   server: {
@@ -124,6 +126,12 @@ const mergedConfig = defineConfig({
     decorators: {
       version: 'legacy',
     },
+  },
+  output: {
+    // 启用 polyfill 以支持旧浏览器（如 Win7 Chrome 51+）
+    // 'usage' 会根据实际使用的 API 注入 polyfill
+    // 'entry' 会根据 browserslist 配置注入所有必要的 polyfill
+    polyfill: 'entry',
   },
   performance: {
     chunkSplit: {

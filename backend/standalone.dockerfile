@@ -3,8 +3,8 @@ FROM golang:1.24-alpine AS builder
 
 WORKDIR /app
 
-RUN echo "https://mirrors.tuna.tsinghua.edu.cn/alpine/v3.22/main" > /etc/apk/repositories && \
-    echo "https://mirrors.tuna.tsinghua.edu.cn/alpine/v3.22/community" >> /etc/apk/repositories && \
+RUN echo "https://mirrors.hit.edu.cn/alpine/v3.22/main" > /etc/apk/repositories && \
+    echo "https://mirrors.hit.edu.cn/alpine/v3.22/community" >> /etc/apk/repositories && \
     echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/main" >> /etc/apk/repositories && \
     echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/community" >> /etc/apk/repositories
 # Install build dependencies for Go
@@ -31,8 +31,8 @@ FROM alpine:3.22.0
 
 WORKDIR /app
 
-RUN echo "https://mirrors.tuna.tsinghua.edu.cn/alpine/v3.22/main" > /etc/apk/repositories && \
-    echo "https://mirrors.tuna.tsinghua.edu.cn/alpine/v3.22/community" >> /etc/apk/repositories && \
+RUN echo "https://mirrors.hit.edu.cn/alpine/v3.22/main" > /etc/apk/repositories && \
+    echo "https://mirrors.hit.edu.cn/alpine/v3.22/community" >> /etc/apk/repositories && \
     echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/main" >> /etc/apk/repositories && \
     echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/community" >> /etc/apk/repositories \
 RUN apk update

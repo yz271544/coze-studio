@@ -120,6 +120,9 @@ importers:
       '@coze-workflow/playground-adapter':
         specifier: workspace:*
         version: link:../../packages/workflow/adapter/playground
+      core-js:
+        specifier: ^3.37.1
+        version: 3.43.0
       path-browserify:
         specifier: ^1.0.1
         version: 1.0.1
