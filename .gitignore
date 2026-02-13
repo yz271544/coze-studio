@@ -16,6 +16,7 @@ docs/deploy/compose/data
 docs/deploy/compose/nginx
 docs/deploy/compose/volumes
 docs/deploy/compose/tar
+docs/pytest/
 !docs/deploy/compose/.env
 
 # Test binary, built with `go test -c`
