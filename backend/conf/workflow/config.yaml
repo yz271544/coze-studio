@@ -1,4 +1,5 @@
 NodeOfCodeConfig:
-    SupportThirdPartModules:
-        - httpx
-        - numpy
+  SupportThirdPartModules:
+    - httpx
+    - numpy
+    - TuGraphClient
