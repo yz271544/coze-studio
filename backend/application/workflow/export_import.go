@@ -18,8 +18,8 @@ package workflow
 
 import (
 	"context"
-	workflowModel "github.com/coze-dev/coze-studio/backend/api/model/crossdomain/workflow"
 	resource "github.com/coze-dev/coze-studio/backend/api/model/resource/common"
+	workflowModel "github.com/coze-dev/coze-studio/backend/crossdomain/workflow"
 	"strconv"
 	"time"
 
