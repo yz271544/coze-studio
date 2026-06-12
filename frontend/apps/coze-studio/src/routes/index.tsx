@@ -47,56 +47,67 @@ import {
   DatabaseDetail,
   ExplorePluginPage,
   ExploreTemplatePage,
+  OAuthConsentConfirmPage,
 } from './async-components';
 
 export const router: ReturnType<typeof createBrowserRouter> =
-  createBrowserRouter(
-    [
-      // Document routing
-      {
-        path: '/open/docs/*',
-        Component: Redirect,
-        loader: () => ({
-          hasSider: false,
-          requireAuth: false,
-        }),
-      },
-      {
-        path: '/docs/*',
-        Component: Redirect,
-        loader: () => ({
-          hasSider: false,
-          requireAuth: false,
-        }),
-      },
-      {
-        path: '/information/auth/success',
-        Component: Redirect,
-        loader: () => ({
-          hasSider: false,
-          requireAuth: false,
-        }),
-      },
-      // main application route
-      {
-        path: '/',
-        Component: Layout,
-        errorElement: <GlobalError />,
-        children: [
-          {
-            index: true,
-            element: <Navigate to="/space" replace />,
-          },
-          // login page routing
-          {
-            path: 'sign',
-            Component: LoginPage,
-            errorElement: <GlobalError />,
-            loader: () => ({
-              hasSider: false,
-              requireAuth: false,
-            }),
-          },
+  createBrowserRouter([
+    // Document routing
+    {
+      path: '/open/docs/*',
+      Component: Redirect,
+      loader: () => ({
+        hasSider: false,
+        requireAuth: false,
+      }),
+    },
+    {
+      path: '/docs/*',
+      Component: Redirect,
+      loader: () => ({
+        hasSider: false,
+        requireAuth: false,
+      }),
+    },
+    {
+      path: '/information/auth/success',
+      Component: Redirect,
+      loader: () => ({
+        hasSider: false,
+        requireAuth: false,
+      }),
+    },
+    // main application route
+    {
+      path: '/',
+      Component: Layout,
+      errorElement: <GlobalError />,
+      children: [
+        {
+          index: true,
+          element: <Navigate to="/space" replace />,
+        },
+        // login page routing
+        {
+          path: 'sign',
+          Component: LoginPage,
+          errorElement: <GlobalError />,
+          loader: () => ({
+            hasSider: false,
+            requireAuth: false,
+          }),
+        },
+
+        // OAuth consent confirm page
+        {
+          path: 'oauth/confirm',
+          Component: OAuthConsentConfirmPage,
+          errorElement: <GlobalError />,
+          loader: () => ({
+            hasSider: false,
+            requireAuth: false,
+          }),
+        },
 
           // Workspace Routing
           {
