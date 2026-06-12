@@ -625,6 +625,16 @@ func _getcanvasinfoMw() []app.HandlerFunc {
 	return nil
 }
 
+func _exportworkflowMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
+func _importworkflowMw() []app.HandlerFunc {
+	// your code...
+	return nil
+}
+
 func _copyworkflowMw() []app.HandlerFunc {
 	// your code...
 	return nil

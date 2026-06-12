@@ -20,8 +20,10 @@ package coze
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/cloudwego/hertz/pkg/common/utils"
 	"io"
 	"net/url"
 	"strconv"
@@ -71,6 +73,133 @@ func GetCanvasInfo(ctx context.Context, c *app.RequestContext) {
 	}
 
 	resp, err := appworkflow.SVC.GetCanvasInfo(ctx, &req)
+	if err != nil {
+		internalServerErrorResponse(ctx, c, err)
+		return
+	}
+
+	c.JSON(consts.StatusOK, resp)
+}
+
+// ExportWorkflow .
+// @router /api/workflow_api/export [POST]
+func ExportWorkflow(ctx context.Context, c *app.RequestContext) {
+	var err error
+	var req appworkflow.ExportWorkflowRequest
+	err = c.BindAndValidate(&req)
+	if err != nil {
+		invalidParamRequestResponse(c, err.Error())
+		return
+	}
+
+	resp, err := appworkflow.SVC.ExportWorkflow(ctx, &req)
+	if err != nil {
+		internalServerErrorResponse(ctx, c, err)
+		return
+	}
+
+	c.Response.Header.Set("Content-Type", "application/json; charset=utf-8")
+	c.Response.Header.Set("Content-Disposition",
+		fmt.Sprintf(`attachment; filename="%s.json"; filename*=UTF-8''%s.json`, resp.Name, resp.Name))
+	c.Response.Header.Set("Cache-Control", "no-cache")
+
+	jsonData, err := json.MarshalIndent(resp, "", "  ")
+	if err != nil {
+		// 响应错误信息
+		c.JSON(consts.StatusInternalServerError, utils.H{
+			"error": "JSON 序列化失败：" + err.Error(),
+		})
+		return
+	}
+	// 写入响应体（正确写法）
+	_, err = c.Write(jsonData)
+	if err != nil {
+		c.JSON(consts.StatusInternalServerError, utils.H{
+			"error": "响应写入失败：" + err.Error(),
+		})
+		return
+	}
+	return
+}
+
+// ImportWorkflow .
+// @router /api/workflow_api/import [POST]
+// 方式 A：在 Handler 内用 FormFile 拿到上传文件，读成 []byte 后 Unmarshal 为 ExportWorkflowData，
+// 再构造 ImportWorkflowRequest{ SpaceID, Payload: &payload } 调用 Application 层；解析逻辑仅在 handler。
+// 请求为 multipart/form：space_id（必填）、file（必填，导出的工作流 JSON），可选 overwrite_workflow_id、name、desc、icon_uri、flow_mode。
+func ImportWorkflow(ctx context.Context, c *app.RequestContext) {
+	// 1. 绑定 form 字段（space_id 必填；可选覆盖项）
+	var req appworkflow.ImportWorkflowRequest
+	if err := c.BindAndValidate(&req); err != nil {
+		invalidParamRequestResponse(c, err.Error())
+		return
+	}
+
+	// 2. 用 FormFile 拿到上传文件
+	fileHeader, err := c.Request.FormFile("file")
+	if err != nil {
+		if errors.Is(err, errors.ErrUnsupported) {
+			c.JSON(consts.StatusBadRequest, utils.H{
+				"code": 400,
+				"msg":  "请上传工作流 JSON 文件（form field: file）",
+			})
+			return
+		}
+		c.JSON(consts.StatusBadRequest, utils.H{
+			"code": 400,
+			"msg":  "文件上传失败",
+			"err":  err.Error(),
+		})
+		return
+	}
+
+	// 可选：校验为 .json 或 application/json
+	filename := fileHeader.Filename
+	ct := fileHeader.Header.Get("Content-Type")
+	if len(filename) >= 5 && filename[len(filename)-5:] != ".json" &&
+		ct != "application/json" && ct != "application/octet-stream" {
+		c.JSON(consts.StatusBadRequest, utils.H{
+			"code": 400,
+			"msg":  "仅支持 JSON 格式文件（.json 或 Content-Type: application/json）",
+		})
+		return
+	}
+
+	file, err := fileHeader.Open()
+	if err != nil {
+		c.JSON(consts.StatusInternalServerError, utils.H{
+			"code": 500,
+			"msg":  "打开文件失败",
+			"err":  err.Error(),
+		})
+		return
+	}
+	defer file.Close()
+
+	fileBytes, err := io.ReadAll(file)
+	if err != nil {
+		c.JSON(consts.StatusInternalServerError, utils.H{
+			"code": 500,
+			"msg":  "读取文件内容失败",
+			"err":  err.Error(),
+		})
+		return
+	}
+
+	// 3. 读成 []byte 后 Unmarshal，payload 类型为 ExportWorkflowData（与导出一致）
+	var payload appworkflow.ExportWorkflowData
+	if err := json.Unmarshal(fileBytes, &payload); err != nil {
+		c.JSON(consts.StatusBadRequest, utils.H{
+			"code": 400,
+			"msg":  "解析 JSON 失败，请确认为导出的工作流格式",
+			"err":  err.Error(),
+		})
+		return
+	}
+
+	// 4. 构造 ImportWorkflowRequest{ SpaceID, Payload: &payload } 调用 Application 层
+	req.Payload = &payload
+	resp, err := appworkflow.SVC.ImportWorkflow(ctx, &req)
 	if err != nil {
 		internalServerErrorResponse(ctx, c, err)
 		return
